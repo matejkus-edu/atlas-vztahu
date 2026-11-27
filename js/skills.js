@@ -18,7 +18,7 @@ export const SKILLS = [
     topic: "Zpětná vazba a kritika",
     desc: "Jak říct, co se povedlo i co mi vadí, a jak kritiku přijmout.",
     week: "23.–27. 11.",
-    href: null,
+    href: "zpetna-vazba.html",
     orbs: [[36, 42, 24, "#FF48B0"], [64, 58, 24, "#00A95C"]],
   },
   {

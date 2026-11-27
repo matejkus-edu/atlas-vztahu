@@ -1,6 +1,6 @@
 // Atlas komunikace: sbalitelné oddíly a ukázka „jedna věta, tři vztahy“.
-import { collapsible, setAllFolded } from "./ui.js?v=20261119b";
-import { renderSkills } from "./skills.js?v=20261119b";
+import { collapsible, setAllFolded } from "./ui.js?v=20261127";
+import { renderSkills } from "./skills.js?v=20261127";
 
 renderSkills(document.getElementById("skills-menu"), document.body.dataset.skill || null);
 
@@ -35,7 +35,7 @@ const TONES = [
   { how: "Povzdech, zvýšený hlas, pohled na sourozence.", meaning: "„Zase jsi to nechal na mně. Nemůžu se na tebe spolehnout.“" },
   { how: "Úsměv, přehnaně dramatický tón.", meaning: "„Jsme v tom spolu a beru to s nadhledem.“" },
 ];
-const buttons = [...document.querySelectorAll(".tone")];
+const buttons = [...document.querySelectorAll(".tone[data-tone]")];
 if (buttons.length) {
 const how = document.getElementById("tone-how");
 const meaning = document.getElementById("tone-meaning");
@@ -48,3 +48,11 @@ function setTone(i) {
 buttons.forEach((b) => b.addEventListener("click", () => setTone(Number(b.dataset.tone))));
 setTone(0);
 }
+
+// Johariho okno: tlačítka zvětšují otevřenou oblast.
+const johari = document.querySelector(".johari");
+document.querySelectorAll("[data-jo]").forEach((b) => b.addEventListener("click", () => {
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", String(on));
+  johari?.classList.toggle("jo-" + b.dataset.jo, on);
+}));

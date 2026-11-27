@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zpětná vazba a kritika</title>
+  <meta name="description" content="Komunikační dovednosti: zpětná vazba a kritika. Model popis → dopad → dál, pasti, kdy ji dávat a metoda sendviče.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='24' cy='28' r='18' fill='%23FF48B0' fill-opacity='.7'/%3E%3Ccircle cx='40' cy='38' r='18' fill='%2300A95C' fill-opacity='.7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261127">
+  <link rel="stylesheet" href="css/komunikace.css?v=20261127">
+</head>
+<body data-skill="zpetna-vazba">
+  <a class="skip" href="#content">Přeskočit na obsah</a>
+
+  <header class="hero hero-skill" id="top">
+    <svg class="hero-orbs" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle class="blend" cx="915" cy="130" r="105" fill="#FF48B0" fill-opacity="0.36"/>
+      <circle class="blend" cx="1035" cy="175" r="105" fill="#00A95C" fill-opacity="0.36"/>
+      <circle class="blend" cx="1150" cy="45" r="36" fill="#0078BF" fill-opacity="0.38"/>
+      <circle class="blend" cx="800" cy="250" r="30" fill="#765BA7" fill-opacity="0.38"/>
+    </svg>
+    <nav class="atlas-switch wrap" aria-label="Atlasy">
+      <a href="./">Atlas vztahů</a>
+      <a href="komunikace.html">Atlas komunikace</a>
+    </nav>
+    <div class="hero-text wrap">
+      <p class="hero-subject"><a href="komunikace.html#dovednosti">Komunikační dovednosti</a> · 02</p>
+      <h1>Zpětná vazba a kritika <span class="en">(feedback)</span></h1>
+      <p class="hero-lead">Zpětná vazba je informace o tom, jak něčí konkrétní chování působí, aby ho mohl zachovat, nebo změnit.</p>
+    </div>
+  </header>
+
+  <nav class="bar" aria-label="Oddíly">
+    <div class="bar-inner wrap">
+      <div class="mode jump">
+        <a href="#zaklad">Co to je</a>
+        <a href="#model">Jak ji dát</a>
+        <a href="#pasti">Pasti</a>
+        <a href="#kdy">Kdy ano a kdy ne</a>
+        <a href="#sendvic">Sendvič</a>
+        <a href="#dalsi">Další dovednosti</a>
+      </div>
+      <button type="button" class="btn btn-quiet fold-all" id="fold-all">Sbalit vše</button>
+    </div>
+  </nav>
+
+  <main id="content">
+
+    <!-- ── Co to je ─────────────────────────────────────────── -->
+    <section class="block wrap" id="zaklad" data-fold="z-zaklad" aria-labelledby="zaklad-title">
+      <header class="block-head">
+        <h2 id="zaklad-title">Co to je</h2>
+      </header>
+      <ul class="points">
+        <li><b>Pozitivní zpětná vazba</b> posiluje, co funguje dobře.</li>
+        <li><b>Korektivní zpětná vazba</b> popisuje, co nefunguje, a nabízí možnost, jak to dělat jinak.</li>
+      </ul>
+
+      <h3 class="sub-h sub-h-gap">K čemu je? Johariho okno</h3>
+      <div class="johari-wrap">
+        <div class="johari-text">
+          <p>Podle Johariho okna má každý <b>slepou zónu</b>, tedy věci, které o něm vědí ostatní, ale on sám ne (třeba že doříkává věty za druhé). <b>Zpětná vazba tuhle zónu zmenšuje.</b></p>
+          <p class="muted">Vyzkoušej, co se stane s oknem:</p>
+          <div class="tones" role="group" aria-label="Co zvětšuje otevřenou oblast">
+            <button type="button" class="tone" data-jo="fb" aria-pressed="false">Dostanu zpětnou vazbu</button>
+            <button type="button" class="tone" data-jo="self" aria-pressed="false">Řeknu něco o sobě</button>
+          </div>
+          <ul class="jo-legend">
+            <li><span class="orb" style="--c:#00A95C" aria-hidden="true"></span><span><b>Zpětná vazba</b> od ostatních zmenšuje slepou zónu.</span></li>
+            <li><span class="orb" style="--c:#FF48B0" aria-hidden="true"></span><span><b>Sebeodhalení</b> (řeknu o sobě něco, co ostatní nevědí) zmenšuje skrytou oblast.</span></li>
+            <li><span class="orb" style="--c:#765BA7" aria-hidden="true"></span><span><b>Objevování:</b> díky obojímu můžeme přijít i na to, co dosud nevěděl nikdo.</span></li>
+          </ul>
+        </div>
+
+        <figure class="johari" aria-label="Johariho okno: čtyři oblasti podle toho, co o mně vím já a co vědí ostatní">
+          <div class="jo-top" aria-hidden="true"><span>Vím o sobě</span><span>Nevím o sobě</span></div>
+          <div class="jo-side" aria-hidden="true"><span>Ostatní vědí</span><span>Ostatní nevědí</span></div>
+          <div class="jo-grid">
+            <div class="jo-q" style="--c:#0078BF"><b>Otevřená oblast</b><small>Vím já i ostatní</small></div>
+            <div class="jo-q" style="--c:#00A95C"><b>Slepá zóna</b><small>Vědí ostatní, já ne</small></div>
+            <div class="jo-q" style="--c:#FF48B0"><b>Skrytá oblast</b><small>Vím jen já</small></div>
+            <div class="jo-q" style="--c:#765BA7"><b>Neznámá oblast</b><small>Neví nikdo</small></div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ── Obecný model ─────────────────────────────────────── -->
+    <section class="block wrap" id="model" data-fold="z-model" aria-labelledby="model-title">
+      <header class="block-head">
+        <h2 id="model-title">Jak ji dát</h2>
+        <p class="block-sub">Obecný model zpětné vazby</p>
+      </header>
+      <ol class="fsteps">
+        <li class="fstep" style="--c:#0078BF">
+          <span class="fstep-no">1</span>
+          <b class="fstep-name">Popis</b>
+          <p>Konkrétně, co se stalo</p>
+        </li>
+        <li class="fstep" style="--c:#765BA7">
+          <span class="fstep-no">2</span>
+          <b class="fstep-name">Dopad</b>
+          <p>Co to udělalo se mnou, s výsledkem, s ostatními</p>
+        </li>
+        <li class="fstep" style="--c:#00A95C">
+          <span class="fstep-no">3</span>
+          <b class="fstep-name">Dál</b>
+          <p>Co zachovat, nebo co zkusit jinak</p>
+        </li>
+      </ol>
+
+      <div class="fexample">
+        <span class="chat-who">Příklad: zpětná vazba na prezentaci</span>
+        <p class="fexample-text">„<span class="mk mk-popis">V první minutě ses zeptal publika a všichni se přihlásili</span><small class="mk-tag mk-popis">popis</small>, <span class="mk mk-dopad">to mě vtáhlo</span><small class="mk-tag mk-dopad">dopad</small>. <span class="mk mk-popis">Od půlky jsi četl ze slidů</span><small class="mk-tag mk-popis">popis</small> a <span class="mk mk-dopad">já se ztratil</span><small class="mk-tag mk-dopad">dopad</small>. <span class="mk mk-dal">Kdybys i druhou půlku řekl vlastními slovy, udržel bys mě</span><span class="nowrap"><small class="mk-tag mk-dal">dál</small>.“</span></p>
+      </div>
+    </section>
+
+    <!-- ── Pasti ────────────────────────────────────────────── -->
+    <section class="block wrap" id="pasti" data-fold="z-pasti" aria-labelledby="pasti-title">
+      <header class="block-head">
+        <h2 id="pasti-title">Pasti, do kterých padáme</h2>
+      </header>
+      <div class="traps-head" aria-hidden="true"><span>Past</span><span>Například</span><span>Jak z ní ven</span></div>
+      <ul class="traps">
+        <li>
+          <h3 class="trap-name">Nálepka <small>(hodnocení)</small></h3>
+          <p class="trap-says"><span class="chat-out">„Jsi nespolehlivý.“</span><span class="chat-out">„Jsi borec!“</span></p>
+          <p class="trap-fix">Popiš, co konkrétně udělal.</p>
+        </li>
+        <li>
+          <h3 class="trap-name">Věštění <small>(interpretace chování)</small></h3>
+          <p class="trap-says"><span class="chat-out">„Asi ses na to vykašlal.“</span></p>
+          <p class="trap-fix">Neřeš, proč to udělal, popiš, co udělal.</p>
+        </li>
+        <li>
+          <h3 class="trap-name">Zobecnění</h3>
+          <p class="trap-says"><span class="chat-out">„Vždycky všechno necháš na poslední chvíli.“</span></p>
+          <p class="trap-fix">Mluv o jedné konkrétní situaci.</p>
+        </li>
+        <li>
+          <h3 class="trap-name">Nevyžádaná rada</h3>
+          <p class="trap-says"><span class="chat-out">„Měla bys víc chodit mezi lidi.“</span></p>
+          <p class="trap-fix">Popiš chování a jeho dopad, řešení nech na něm, nebo se zeptej.</p>
+        </li>
+      </ul>
+      <p class="help trap-help">Když tě napadne nálepka nebo věštění, zeptej se sám/sama sebe: <q>Co konkrétně udělal, že mi to tak připadá?</q></p>
+    </section>
+
+    <!-- ── Kdy ano a kdy ne ─────────────────────────────────── -->
+    <section class="block wrap" id="kdy" data-fold="z-kdy" aria-labelledby="kdy-title">
+      <header class="block-head">
+        <h2 id="kdy-title">Kdy zpětnou vazbu dávat a kdy ne</h2>
+      </header>
+      <ul class="points">
+        <li><b>Nejlépe funguje vyžádaná.</b></li>
+        <li><b>Jen na chování, které jde změnit.</b> Nedává smysl dávat zpětnou vazbu na něco, co nelze změnit (koktání, vzhled).</li>
+        <li><b>Ne, když druhý potřebuje podporu</b>, například když se potřebuje svěřit s něčím, co ho trápí. Na místě je spíš <a href="naslouchani.html">naslouchání</a>.</li>
+        <li><b>Načasování:</b> co nejdřív po situaci, ale ne v afektu, a radši mezi čtyřma očima.</li>
+      </ul>
+    </section>
+
+    <!-- ── Sendvič ──────────────────────────────────────────── -->
+    <section class="block wrap" id="sendvic" data-fold="z-sendvic" aria-labelledby="sendvic-title">
+      <header class="block-head">
+        <h2 id="sendvic-title">Metoda sendviče</h2>
+        <p class="block-sub">K zamyšlení</p>
+      </header>
+
+      <div class="sandwich-wrap">
+        <div class="sandwich" aria-hidden="true">
+          <span class="sw sw-top">pochvala</span>
+          <span class="sw sw-mid">kritika</span>
+          <span class="sw sw-bot">pochvala</span>
+        </div>
+        <div class="sandwich-text">
+          <p class="quote quote-sm">Je vždycky lepší zabalit kritiku do pochvaly?</p>
+          <p class="muted">Různé poučky říkají něco jiného:</p>
+          <ul class="advice">
+            <li>Nejdřív pochválit, pak kritizovat. Kritiku směřovat na „my“, pochvalu jen na dotyčného. Navrhnout řešení.</li>
+            <li>Žádné nálepky, ani pozitivní, a mluvit za sebe.</li>
+            <li><span class="bubble-say">„Líbí se mi, oceňuji na tobě… ale vadí mi, když děláš…“</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="sub-h sub-h-gap">Závěr</h3>
+      <ul class="points points-3">
+        <li><b>Sendvič funguje, když je pochvala konkrétní a pravdivá.</b> Když je jen rituál, lidé se naučí čekat na „ale“ a pochvalu přestanou brát vážně.</li>
+        <li><b>Místo „ale“</b> řekni pochvalu a kritiku jako dvě samostatné věty.</li>
+        <li><b>„Měli jsme to udělat jinak“ je fér u společné práce.</b> Když jde o jednoho člověka, zamlžuje to, o koho a o co jde.</li>
+        <li class="point-key"><b>Všechny poučky se shodují v tom podstatném:</b> konkrétní popis a cesta dál.</li>
+      </ul>
+    </section>
+
+    <!-- ── Další dovednosti ─────────────────────────────────── -->
+    <section class="block wrap" id="dalsi" data-fold="z-dalsi" aria-labelledby="dalsi-title">
+      <header class="block-head">
+        <h2 id="dalsi-title">Další dovednosti</h2>
+      </header>
+      <div class="skills" id="skills-menu"></div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p><a href="komunikace.html">Atlas komunikace</a> · Komunikační dovednosti · H-PMC · Personality, Metaphysics &amp; Creativity.</p>
+  </footer>
+
+  <script type="module" src="js/komunikace.js?v=20261127"></script>
+</body>
+</html>
