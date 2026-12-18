@@ -61,26 +61,26 @@ document.querySelectorAll("[data-jo]").forEach((b) => b.addEventListener("click"
 
 // Jedna situace, čtyři odpovědi.
 const STYLES = [
-  { name: "Pasivní", c: "#0078BF",
+  { name: "Pasivní (submisivní)", c: "#0078BF",
     say: "„No… ten film mě moc neláká, ale jestli chceš, tak jo.“",
-    def: "Nezastanu se sám/sama sebe a neřeknu, co chci.",
+    def: "Člověk se nezastane sám sebe a neřekne, co chce.",
     inner: "„Důležité je, co chceš ty, já důležitý/á nejsem.“",
-    result: "Vztah na chvíli neohrozím, ale nedostanu, co chci, a dlouhodobě ztrácím sebeúctu." },
+    result: "Vztahy krátkodobě neohrozí, ale nedosáhne svého a dlouhodobě ztrácí sebeúctu." },
   { name: "Agresivní", c: "#FF48B0",
     say: "„Ty chceš fakt na tohle? Je ti pět?“",
-    def: "Řeknu, co chci, způsobem, který druhého nerespektuje nebo ho ohrožuje.",
+    def: "Člověk řekne, co chce, způsobem, který druhého nerespektuje nebo ho ohrožuje.",
     inner: "„Tohle chci já. Co chceš ty, mě nezajímá.“",
-    result: "Často dosáhnu svého, ale druhého zbytečně zraním a vyvolám protiútok." },
+    result: "Často dosáhne svého, ale ničí vztahy a vyvolá protiútok." },
   { name: "Manipulativní", c: "#765BA7",
     say: "„Tak tam běž s někým jiným. Já stejně budu zase celý večer sám doma…“",
-    def: "Neřeknu otevřeně, co chci, nebo tlačím na city druhého: vyvolávám v něm vinu, strach nebo soucit. Je to skrytá agrese, nebo skrytá pasivita.",
+    def: "Člověk neřekne otevřeně, co chce, nebo tlačí na city druhého a vyvolává v něm vinu, strach nebo soucit. Je to skrytá agrese, nebo skrytá pasivita.",
     inner: "„Hádej, co chci, a ciť se provinile.“",
-    result: "Druhý musí věštit, co vlastně chci, a odchází s pocitem viny, strachu nebo lítosti." },
+    result: "Druhý musí věštit, co vlastně chce, a odchází s pocitem viny, strachu nebo lítosti." },
   { name: "Asertivní", c: "#00A95C",
     say: "„Tenhle film mě neláká. Nechceš radši na něco jiného?“",
-    def: "Řeknu, co chci a potřebuji, s respektem a s ohledem na to, co chce druhý.",
+    def: "Člověk řekne, co chce a potřebuje, s respektem a s ohledem na to, co chce druhý.",
     inner: "„Respektuji sebe i tebe.“",
-    result: "Druhý ví, na čem je, a může se svobodně rozhodnout. Riskuji, že mě odmítne." },
+    result: "Druhý ví, na čem je, a může se svobodně rozhodnout. Riskuje ale, že ho odmítne." },
 ];
 const styleBtns = [...document.querySelectorAll(".tone[data-style]")];
 if (styleBtns.length) {
@@ -132,7 +132,7 @@ const CRITS = [
   ["„Ty jsi fakt sobec.“", 2, "„Jsou chvíle, kdy myslím hlavně na sebe. Kdy konkrétně ti to vadilo?“"],
 ];
 const TYPES = ["reálná konkrétní", "reálná nekonkrétní", "manipulativní"];
-const TECH = ["negativní aserce: přiznám chybu a navrhnu nápravu", "negativní dotazování: zeptám se, co konkrétně vadí", "otevřené dveře a dotaz: souhlasím se zrnkem pravdy a zeptám se, o co jde"];
+const TECH = ["negativní aserce (přiznám chybu a navrhnu nápravu)", "negativní dotazování (zeptám se, co konkrétně vadí)", "technika otevřených dveří (souhlasím s tím, na čem může být kus pravdy) a dotaz"];
 const trainer = document.getElementById("crit-trainer");
 if (trainer) {
   const critBtns = [...trainer.querySelectorAll("[data-crit]")];
@@ -151,7 +151,7 @@ if (trainer) {
     critBtns.forEach((x) => { x.setAttribute("aria-pressed", String(x === b)); x.classList.remove("is-right", "is-wrong"); });
     b.classList.add(pick === type ? "is-right" : "is-wrong");
     critBtns[type].classList.add("is-right");
-    $("ct-verdict").textContent = (pick === type ? "Ano, " : "Spíš ne. Je to ") + TYPES[type] + ". Technika: " + TECH[type] + ".";
+    $("ct-verdict").textContent = (pick === type ? "Správně, je to " : "Spíš ne, je to ") + TYPES[type] + ". Pomůže " + TECH[type] + ".";
     $("ct-reply").textContent = reply;
     $("ct-result").hidden = false;
   }));
@@ -181,9 +181,9 @@ if (test) {
     const sum = picked.reduce((a, b) => a + b, 0);
     sumEl.textContent = picked.length ? sum : "–";
     if (picked.length < 5) { textEl.textContent = `Zbývá vyplnit ${5 - picked.length} z 5.`; return; }
-    textEl.textContent = sum >= 20 ? "Kolem 20 bodů a víc: v těchto situacích se většinou ozveš za sebe."
-      : sum <= 10 ? "Kolem 10 bodů a méně: v těchto situacích spíš ustupuješ. Zkus si najít jednu, kde to příště zkusíš jinak."
-      : "Někde mezi: v některých situacích se ozveš, v jiných ustoupíš. Ve kterých?";
+    textEl.textContent = sum >= 20 ? "Kolem 20 bodů a víc znamená vysokou asertivitu."
+      : sum <= 10 ? "Kolem 10 bodů a méně znamená nízkou asertivitu."
+      : "Jsi někde uprostřed. V některých situacích se ozveš, v jiných spíš ustoupíš.";
   });
   test.addEventListener("submit", (e) => e.preventDefault());
 }
