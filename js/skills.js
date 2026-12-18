@@ -27,7 +27,7 @@ export const SKILLS = [
     topic: "Pasivita, agresivita, manipulace a asertivita",
     desc: "Jak se ozvat za sebe a nepřekračovat druhé. Jak poznat manipulaci.",
     week: "30. 11.–4. 12.",
-    href: null,
+    href: "asertivita.html",
     orbs: [[30, 50, 20, "#00838A"], [70, 50, 20, "#765BA7"], [50, 50, 7, "#0078BF"]],
   },
   {

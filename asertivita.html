@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asertivita</title>
+  <meta name="description" content="Komunikační dovednosti: asertivita. Čtyři styly chování, jak poznat manipulaci, asertivní práva, já-výrok, ohraná deska, asertivní NE a jak přijmout kritiku.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='22' cy='32' r='16' fill='%2300838A' fill-opacity='.7'/%3E%3Ccircle cx='42' cy='32' r='16' fill='%23765BA7' fill-opacity='.7'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%230078BF' fill-opacity='.8'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261218">
+  <link rel="stylesheet" href="css/komunikace.css?v=20261218">
+</head>
+<body data-skill="asertivita">
+  <a class="skip" href="#content">Přeskočit na obsah</a>
+
+  <header class="hero hero-skill" id="top">
+    <svg class="hero-orbs" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle class="blend" cx="900" cy="150" r="100" fill="#00838A" fill-opacity="0.36"/>
+      <circle class="blend" cx="1060" cy="150" r="100" fill="#765BA7" fill-opacity="0.36"/>
+      <circle class="blend" cx="980" cy="150" r="34" fill="#0078BF" fill-opacity="0.42"/>
+      <circle class="blend" cx="1160" cy="40" r="30" fill="#FF48B0" fill-opacity="0.36"/>
+      <circle class="blend" cx="790" cy="262" r="26" fill="#00A95C" fill-opacity="0.38"/>
+    </svg>
+    <nav class="atlas-switch wrap" aria-label="Atlasy">
+      <a href="./">Atlas vztahů</a>
+      <a href="komunikace.html">Atlas komunikace</a>
+    </nav>
+    <div class="hero-text wrap">
+      <p class="hero-subject"><a href="komunikace.html#dovednosti">Komunikační dovednosti</a> · 03</p>
+      <h1>Asertivita <span class="en">(assertiveness)</span></h1>
+      <p class="hero-lead">Asertivita je dovednost říct otevřeně, co chci, a přitom respektovat druhého. Bez útoku, bez ustupování a bez skrytých triků.</p>
+    </div>
+  </header>
+
+  <nav class="bar" aria-label="Oddíly">
+    <div class="bar-inner wrap">
+      <div class="mode jump">
+        <a href="#styly">Čtyři styly</a>
+        <a href="#manipulace">Manipulace</a>
+        <a href="#prava">Práva a pověry</a>
+        <a href="#ja-vyrok">Já-výrok</a>
+        <a href="#chci">Chci a nechci</a>
+        <a href="#kritika">Kritika</a>
+        <a href="#meze">Meze</a>
+        <a href="#test">Test</a>
+      </div>
+      <button type="button" class="btn btn-quiet fold-all" id="fold-all">Sbalit vše</button>
+    </div>
+  </nav>
+
+  <main id="content">
+
+    <!-- ── Čtyři styly ──────────────────────────────────────── -->
+    <section class="block wrap" id="styly" data-fold="a-styly" aria-labelledby="styly-title">
+      <header class="block-head">
+        <h2 id="styly-title">Čtyři styly chování</h2>
+        <p class="block-sub">Každý z nás něco chce. Liší se, jak o to usilujeme.</p>
+      </header>
+
+      <div class="demo">
+        <h3 class="sub-h">Jedna situace, čtyři odpovědi</h3>
+        <p class="muted">Kamarád tě zve do kina na film, na který jít nechceš. Vyber, jak odpovíš.</p>
+        <blockquote class="quote">„Půjdeš se mnou v pátek na ten nový horor?“</blockquote>
+        <div class="tones" role="group" aria-label="Jak odpovím">
+          <button type="button" class="tone" data-style="0" aria-pressed="true">pasivně</button>
+          <button type="button" class="tone" data-style="1" aria-pressed="false">agresivně</button>
+          <button type="button" class="tone" data-style="2" aria-pressed="false">manipulativně</button>
+          <button type="button" class="tone" data-style="3" aria-pressed="false">asertivně</button>
+        </div>
+        <div class="readout style-readout" aria-live="polite">
+          <div class="read read-say">
+            <span class="read-label">Odpověď</span>
+            <p id="style-say"></p>
+          </div>
+          <div class="read read-style">
+            <span class="read-label" id="style-name"></span>
+            <p id="style-def"></p>
+            <p id="style-inner" class="style-inner"></p>
+            <p id="style-result" class="muted"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="respect-wrap">
+        <div class="respect-text">
+          <h3 class="sub-h">Matice úcty</h3>
+          <p>Styly se dají srovnat podle toho, koho respektuji: sebe, druhého, oba, nebo nikoho.</p>
+          <ul class="jo-legend">
+            <li><span class="orb" style="--c:#FF48B0" aria-hidden="true"></span><span><b>Agrese:</b> chybí úcta k druhým.</span></li>
+            <li><span class="orb" style="--c:#0078BF" aria-hidden="true"></span><span><b>Pasivita:</b> chybí úcta k sobě.</span></li>
+            <li><span class="orb" style="--c:#765BA7" aria-hidden="true"></span><span><b>Manipulace:</b> chybí úcta k sobě i k druhým.</span></li>
+            <li><span class="orb" style="--c:#00A95C" aria-hidden="true"></span><span><b>Asertivita:</b> úcta k sobě i k druhým.</span></li>
+          </ul>
+        </div>
+        <figure class="respect" aria-label="Matice úcty: čtyři styly podle úcty k sobě a k druhým">
+          <div class="rs-top" aria-hidden="true"><span>Úcta k druhým chybí</span><span>Úcta k druhým</span></div>
+          <div class="rs-side" aria-hidden="true"><span>Úcta k sobě</span><span>Úcta k sobě chybí</span></div>
+          <div class="rs-grid">
+            <div class="rs-q" style="--c:#FF48B0"><b>Agresivní</b><small>„Tohle chci já. Co chceš ty, mě nezajímá.“</small></div>
+            <div class="rs-q rs-key" style="--c:#00A95C"><b>Asertivní</b><small>„Respektuji sebe i tebe.“</small></div>
+            <div class="rs-q" style="--c:#765BA7"><b>Manipulativní</b><small>Neřeknu, co chci, a tlačím na tebe.</small></div>
+            <div class="rs-q" style="--c:#0078BF"><b>Pasivní</b><small>„Důležité je, co chceš ty.“</small></div>
+          </div>
+        </figure>
+      </div>
+
+      <h3 class="sub-h sub-h-gap">Otevřeně, nebo skrytě</h3>
+      <p class="muted lead-gap">Agrese i pasivita mohou být otevřené, nebo skryté. Skryté agresi a skryté pasivitě říkáme <b>manipulace</b>.</p>
+      <div class="hidden-grid" role="table" aria-label="Otevřená a skrytá agrese a pasivita">
+        <div class="hg-row hg-head" role="row"><span role="columnheader"></span><span role="columnheader">Otevřeně</span><span role="columnheader">Skrytě = manipulace</span></div>
+        <div class="hg-row" role="row" style="--c:#FF48B0">
+          <b role="rowheader">Agrese</b>
+          <span role="cell"><span class="chat-out">„Jsi trouba.“</span> <span class="chat-out">„Sedni si jinam!“</span></span>
+          <span role="cell">ironie, „měl bys“, nepřímý útok, trestání mlčením</span>
+        </div>
+        <div class="hg-row" role="row" style="--c:#0078BF">
+          <b role="rowheader">Pasivita</b>
+          <span role="cell"><span class="chat-out">„Jak chceš.“</span> <span class="chat-out">„Mně je to jedno.“</span></span>
+          <span role="cell">sebelítost, která má vyvolat vinu: „Já jsem to ale chudák…“</span>
+        </div>
+      </div>
+
+      <div class="chat chat-gap">
+        <div class="chat-in">
+          <span class="chat-who">Michal stráví celý víkend u počítače. Máma za ním v neděli večer přijde:</span>
+        </div>
+        <ul class="chat-outs">
+          <li><span class="brake-name">Skrytě agresivní</span><span class="chat-out">„No, to je pěkné. Zase jsi celý víkend promrhal u toho pitomýho počítače. Měl by ses nad sebou vážně zamyslet!“</span></li>
+          <li><span class="brake-name">Skrytě pasivní</span><span class="chat-out">„Já jsem tady úplný nic. Celý dny sedíte zavřený a já vás vůbec nezajímám.“</span></li>
+          <li><span class="brake-name">Asertivní</span><span class="chat-out chat-ok">„Michale, trápí mě, kolik času trávíš u počítače. Skoro tě pak nevidím a navíc mám obavu o tvé zdraví.“</span></li>
+        </ul>
+        <p class="chat-note">Co má Michal po prvních dvou větách udělat? Musí hádat, co máma chce. Michal ale není věštec a nejspíš se netrefí.</p>
+      </div>
+    </section>
+
+    <!-- ── Manipulace ───────────────────────────────────────── -->
+    <section class="block wrap" id="manipulace" data-fold="a-manipulace" aria-labelledby="manipulace-title">
+      <header class="block-head">
+        <h2 id="manipulace-title">Jak poznat manipulaci a jak se bránit</h2>
+        <p class="block-sub">Stačí jedno ze dvou znamení.</p>
+      </header>
+
+      <ol class="fsteps fsteps-2">
+        <li class="fstep" style="--c:#765BA7">
+          <span class="fstep-no">Znamení 1</span>
+          <b class="fstep-name">Nepřímost</b>
+          <p>Druhý neřekne otevřeně, co chce, a já musím „věštit“.</p>
+        </li>
+        <li class="fstep" style="--c:#FF48B0">
+          <span class="fstep-no">Znamení 2</span>
+          <b class="fstep-name">Tlak na city</b>
+          <p>Místo důvodů ve mně vyvolává vinu, strach nebo soucit. Patří sem i otevřené citové vydírání: „Jestli ti na mně záleží, uděláš to.“</p>
+        </li>
+      </ol>
+
+      <div class="rules">
+        <article class="rule">
+          <h3 class="sub-h">Zdvořilá narážka</h3>
+          <div class="pair"><p class="say">„Brr, je tu zima.“</p></div>
+          <p class="muted">Druhý snadno pozná, že mám zavřít okno, a nic mu nevyčítám. To není manipulace.</p>
+        </article>
+        <article class="rule">
+          <h3 class="sub-h">Manipulace</h3>
+          <div class="pair"><p class="say say-bad">„Zase tu nikdo nemyslí na to, že mi je zima.“</p></div>
+          <p class="muted">Narážka a k tomu výčitka. Rozhoduje, jestli nepřímost druhého šetří, nebo na něj tlačí.</p>
+        </article>
+      </div>
+
+      <p class="help help-q">Proč lidé agresi nebo pasivitu skrývají, místo aby řekli rovnou, co chtějí? <span class="muted">Bojí se odmítnutí, naučili se to doma, chtějí svého dosáhnout bez rizika…</span></p>
+
+      <h3 class="sub-h sub-h-gap">Obrana: přestaň věštit a zeptej se</h3>
+      <p class="lead-gap">Manipulace funguje, dokud hádám, co druhý chce. <b>Zpřesňující otázky</b> nic nevyčítají, jen vracejí odpovědnost za vyslovení přání tomu, kdo ho skrývá.</p>
+      <p class="says"><span class="bubble-say">„Jak tomu mám rozumět?“</span><span class="bubble-say">„Co tím přesně myslíš?“</span><span class="bubble-say">„Znamená to, že po mně něco chceš?“</span><span class="bubble-say">„Co bys potřeboval/a, abych udělal/a?“</span></p>
+      <p class="lead-gap">Když to nezabírá, můžu přidat zpětnou vazbu:</p>
+      <p class="says"><span class="bubble-say bubble-fb">„Není mi příjemné, když mi to říkáš takhle. Řekni mi prosím rovnou, co chceš.“</span></p>
+      <p class="app-link"><a href="https://matejkus-edu.github.io/asertivita/" target="_blank" rel="noopener">Vyzkoušej si to ve dvojici: <b>Co doopravdy chci</b> <span aria-hidden="true">↗</span></a></p>
+    </section>
+
+    <!-- ── Práva a pověry ───────────────────────────────────── -->
+    <section class="block wrap" id="prava" data-fold="a-prava" aria-labelledby="prava-title">
+      <header class="block-head">
+        <h2 id="prava-title">Proč manipulace zabírá</h2>
+        <p class="block-sub">Manipulace funguje přes pocit viny, strachu nebo soucitu. Ten pocit vzniká mimo jiné z přesvědčení, která jsme si osvojili, často už v dětství. Říká se jim <b>manipulativní pověry</b> a Manuel J. Smith proti nim staví deset <b>asertivních práv</b>.</p>
+      </header>
+
+      <div class="rights-tools">
+        <p class="muted">Ke každému právu si nejdřív zkus vybavit pověru, kterou popírá. Pak ji odkryj.</p>
+        <button type="button" class="btn btn-quiet" id="rights-all">Ukázat všechny pověry</button>
+      </div>
+      <ol class="rights">
+        <li><p class="right">Mám právo sám/sama posuzovat své chování, myšlenky a pocity a nést za ně odpovědnost.</p><button type="button" class="myth" aria-expanded="false"><span class="myth-q">Jakou pověru popírá?</span><span class="myth-a">„O tobě a tvém chování mají rozhodovat pravidla a autority, ne ty sám/sama.“</span></button></li>
+        <li><p class="right">Mám právo nenabízet omluvy ani výmluvy.</p><button type="button" class="myth" aria-expanded="false"><span class="myth-q">Jakou pověru popírá?</span><span class="myth-a">„Své chování musíš vždycky zdůvodnit a omluvit.“</span></button></li>
+        <li><p class="right">Mám právo posoudit, nakolik budu řešit problémy druhých.</p><button type="button" class="myth" aria-expanded="false"><span class="myth-q">Jakou pověru popírá?</span><span class="myth-a">„Závazky vůči druhým jsou vždycky důležitější než ty.“</span></button></li>
+        <li><p class="right">Mám právo změnit názor.</p><button type="button" class="myth" aria-expanded="false"><span class="myth-q">Jakou pověru popírá?</span><span class="myth-a">„Kdo mění názor, je nespolehlivý.“</span></button></li>
+        <li><p class="right">Mám právo dělat chyby a nést za ně odpovědnost.</p><button type="button" class="myth" aria-expanded="false"><span class="myth-q">Jakou pověru popírá?</span><span class="myth-a">„Chybovat se nesmí; kdo chybuje, toho musí ostatní hlídat.“</span></button></li>
+        <li><p class="right">Mám právo říct „nevím“.</p><button type="button" class="myth" aria-expanded="false"><span class="myth-q">Jakou pověru popírá?</span><span class="myth-a">„Musíš znát odpověď na všechno.“</span></button></li>
+        <li><p class="right">Mám právo nebýt závislý/á na dobré vůli druhých.</p><button type="button" class="myth" aria-expanded="false"><span class="myth-q">Jakou pověru popírá?</span><span class="myth-a">„Všichni tě musí mít rádi.“</span></button></li>
+        <li><p class="right">Mám právo rozhodnout se nelogicky.</p><button type="button" class="myth" aria-expanded="false"><span class="myth-q">Jakou pověru popírá?</span><span class="myth-a">„Všechno, co děláš, musíš umět rozumně obhájit.“</span></button></li>
+        <li><p class="right">Mám právo říct „nerozumím ti“.</p><button type="button" class="myth" aria-expanded="false"><span class="myth-q">Jakou pověru popírá?</span><span class="myth-a">„Musíš vytušit, co druhý chce, i když ti to neřekne.“</span></button></li>
+        <li><p class="right">Mám právo říct „je mi to jedno“.</p><button type="button" class="myth" aria-expanded="false"><span class="myth-q">Jakou pověru popírá?</span><span class="myth-a">„Musíš být dokonalý/á a pořád se zlepšovat podle toho, co ti říkají ostatní.“</span></button></li>
+      </ol>
+
+      <ul class="points points-gap">
+        <li><b>„Měl/a bych“</b> je pověra, kterou si říkám sám/sama: „Měl bych jít na tu párty, i když se mi nechce.“ Místo vlastního rozhodnutí poslouchám, co by se mělo.</li>
+        <li><b>Práva nejsou absolutní.</b> Jsou protiváha k pocitu viny, ne pravidla, která vždy platí. Vůči blízkým lidem nebo starší generaci je často neuplatníme stejně jako vůči cizím.</li>
+      </ul>
+    </section>
+
+    <!-- ── Já-výrok ─────────────────────────────────────────── -->
+    <section class="block wrap" id="ja-vyrok" data-fold="a-ja" aria-labelledby="ja-title">
+      <header class="block-head">
+        <h2 id="ja-title">Já-výrok</h2>
+        <p class="block-sub">Otevřená alternativa k manipulaci i k agresi: říkám, co se děje a co potřebuji, a nikoho neobviňuji. Pojem pochází od Thomase Gordona.</p>
+      </header>
+      <ol class="fsteps fsteps-4">
+        <li class="fstep" style="--c:#0078BF">
+          <span class="fstep-no">1</span>
+          <b class="fstep-name">Když…</b>
+          <p>Popis situace nebo chování. Co se stalo? Bez hodnocení.</p>
+        </li>
+        <li class="fstep" style="--c:#765BA7">
+          <span class="fstep-no">2</span>
+          <b class="fstep-name">Cítím se…</b>
+          <p>Můj pocit. Co to ve mně vyvolalo?</p>
+        </li>
+        <li class="fstep" style="--c:#00838A">
+          <span class="fstep-no">3 · nepovinně</span>
+          <b class="fstep-name">(protože…)</b>
+          <p>Proč to ve mně vyvolalo právě tenhle pocit? Jaký to na mě mělo dopad?</p>
+        </li>
+        <li class="fstep" style="--c:#00A95C">
+          <span class="fstep-no">4</span>
+          <b class="fstep-name">Potřeboval/a bych…</b>
+          <p>Prosba nebo návrh řešení, teď nebo pro příště.</p>
+        </li>
+      </ol>
+
+      <div class="fexample">
+        <span class="chat-who">Máte s kamarádem do zítřka společný referát a zbývá na něm ještě dost práce. Kamarád ti oznámí, že jde večer ven:</span>
+        <p class="fexample-text">„<span class="mk mk-popis">Když jdeš večer ven a referát zůstane na mně</span><small class="mk-tag mk-popis">když</small>, <span class="mk mk-pocit">štve mě to</span><small class="mk-tag mk-pocit">pocit</small>, <span class="mk mk-proc">protože to sám nestihnu</span><small class="mk-tag mk-proc">protože</small>. <span class="mk mk-dal">Můžeme na něm ještě hodinu sedět, než půjdeš?</span><span class="nowrap"><small class="mk-tag mk-dal">prosba</small>“</span></p>
+      </div>
+
+      <h3 class="sub-h sub-h-gap">Falešné já-výroky</h3>
+      <div class="traps-head" aria-hidden="true"><span>Past</span><span>Například</span><span>Jak z ní ven</span></div>
+      <ul class="traps">
+        <li>
+          <h3 class="trap-name">Hodnocení místo popisu</h3>
+          <p class="trap-says"><span class="chat-out">„Když se chováš jako sobec a necháš všechno na mně, štve mě to.“</span></p>
+          <p class="trap-fix">„Jako sobec“ je soud o člověku. Popiš, co udělal: „Když jdeš ven a referát zůstane na mně…“</p>
+        </li>
+        <li>
+          <h3 class="trap-name">Obvinění převlečené za pocit</h3>
+          <p class="trap-says"><span class="chat-out">„Cítím, že jsi nespolehlivý a na referátu ti vůbec nezáleží.“</span></p>
+          <p class="trap-fix">Pocit je naštvaný, smutný, zklamaný. Ne „cítím, že jsi…“, to je názor na druhého.</p>
+        </li>
+        <li>
+          <h3 class="trap-name">Chybí prosba</h3>
+          <p class="trap-says"><span class="chat-out">„Když jdeš ven, štve mě to.“</span></p>
+          <p class="trap-fix">Druhý zase musí věštit, co od něj chceš. Řekni, co potřebuješ.</p>
+        </li>
+      </ul>
+
+      <h3 class="sub-h sub-h-gap">Zkus si to</h3>
+      <ol class="advice">
+        <li>Rodiče chtějí, abys v sobotu hlídal/a mladšího sourozence, ale máš domluvený výlet s kamarády.</li>
+        <li>Spolužák si opakovaně bere tvoje poznámky bez ptaní a vrací je pomačkané.</li>
+        <li>Kamarádka sdílí ve skupinovém chatu tvoji fotku, která se ti nelíbí.</li>
+        <li>Spoluhráč tě po každé chybě na tréninku hlasitě komentuje před ostatními.</li>
+      </ol>
+    </section>
+
+    <!-- ── Chci a nechci ────────────────────────────────────── -->
+    <section class="block wrap" id="chci" data-fold="a-chci" aria-labelledby="chci-title">
+      <header class="block-head">
+        <h2 id="chci-title">Když něco chci a když něco nechci</h2>
+        <p class="block-sub">Dvě techniky na nejčastější situace.</p>
+      </header>
+
+      <div class="three-q">
+        <span class="muted">Než začnu, ujasním si:</span>
+        <b>Co chci?</b><b>Z čeho můžu slevit?</b><b>Kde je moje hranice?</b>
+      </div>
+
+      <ol class="techs">
+        <li class="tech">
+          <h3>Ohraná deska <span class="tech-sub">(broken record)</span></h3>
+          <div class="tech-body">
+            <p><b>Kdy:</b> chci něco, na co mám nárok: reklamaci, vrácení půjčené věci, splnění slibu. O takový požadavek <b>žádám, neprosím</b>.</p>
+            <ol class="mini-steps">
+              <li><b>Jasně řeknu, co chci:</b> co se stalo a co přesně chci.</li>
+              <li><b>Opakuju to</b> klidně a stejnými slovy, ať druhý namítá cokoli. Nenechám se vtáhnout do vysvětlování a nezvyšuju hlas.</li>
+              <li><b>Po 3–4 opakováních hledám kompromis,</b> který mě k cíli dovede, i když později.</li>
+            </ol>
+            <div class="dialog" aria-label="Ukázka: reklamace sluchátek">
+              <p class="dl-me">„Před dvěma týdny jsem si u vás koupil sluchátka. Levé přestalo hrát. Žádám vás o výměnu, nebo o vrácení peněz.“</p>
+              <p class="dl-other">„Nespadla vám na zem?“</p>
+              <p class="dl-me">„Žádám vás o výměnu, nebo o vrácení peněz.“</p>
+              <p class="dl-other">„Tohle se u nich nestává. Za vámi čeká fronta.“</p>
+              <p class="dl-me">„Žádám vás o výměnu, nebo o vrácení peněz.“</p>
+              <p class="dl-other">„Já to rozhodnout nemůžu.“</p>
+              <p class="dl-me dl-ok">„Kdo to může vyřídit? Kdy tu bude? Dobře, přijdu zítra ráno.“</p>
+            </div>
+          </div>
+        </li>
+        <li class="tech">
+          <h3>Asertivní NE <span class="tech-sub">+ náhradní řešení</span></h3>
+          <div class="tech-body">
+            <p><b>Kdy:</b> někdo mě o něco prosí, nárok na to nemá, a já nechci. Odmítám žádost, ne člověka.</p>
+            <div class="rules rules-tight">
+              <div class="pair"><p class="say say-bad">„Promiň, já bych hrozně rád, ale asi nemůžu, víš, mám toho teď moc, a ještě musím…“</p></div>
+              <div class="pair"><p class="say say-ok">„Ne, dneska nepřijdu. Ale zítra ti to klidně vysvětlím.“</p></div>
+            </div>
+            <ul class="mini-list">
+              <li><b>Jasné NE.</b> Ne „nemůžu“: zní jako výmluva a hned přijde „a proč?“.</li>
+              <li><b>Bez omluv a nanejvýš jeden důvod.</b> Víc důvodů svádí druhého, aby je vyvracel.</li>
+              <li><b>Náhradní řešení,</b> pokud nějaké chci nabídnout. Ukazuje, že neodmítám jeho.</li>
+              <li><b>U blízkých lidí můžu zjemnit:</b> „Chápu, že ti na tom záleží. Je mi líto, dneska ne. Ale zítra můžu.“</li>
+              <li><b>Když druhý naléhá,</b> přijde na řadu ohraná deska: „Rozumím. Dneska ne. Zítra můžu.“</li>
+            </ul>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ── Kritika ──────────────────────────────────────────── -->
+    <section class="block wrap" id="kritika" data-fold="a-kritika" aria-labelledby="kritika-title">
+      <header class="block-head">
+        <h2 id="kritika-title">Když mě někdo kritizuje</h2>
+        <p class="block-sub">Jak kritiku dát, najdeš u <a href="zpetna-vazba.html">zpětné vazby</a>. Tady jde o to, jak ji přijmout. Místo obrany, protiútoku nebo omlouvání nejdřív urči, o jakou kritiku jde.</p>
+      </header>
+
+      <div class="crit-cards">
+        <article class="crit" style="--c:#0078BF">
+          <span class="crit-type">Reálná konkrétní</span>
+          <p class="crit-how">Popisuje konkrétní chybu a opírá se o dohodu, pravidlo nebo slib.</p>
+          <p class="crit-say">„Slíbil jsi, že mi v neděli pošleš poznámky, a nic nepřišlo.“</p>
+          <h3>Negativní aserce <span class="tech-sub">(negative assertion)</span></h3>
+          <p>Přiznám chybu a navrhnu nápravu. Neomlouvám se a nezdůvodňuju.</p>
+          <p class="crit-reply">„Máš pravdu, neposlal jsem je. Pošlu je dnes do osmi, bude to stačit?“</p>
+        </article>
+        <article class="crit" style="--c:#00838A">
+          <span class="crit-type">Reálná nekonkrétní</span>
+          <p class="crit-how">Něco se druhému nelíbí, ale neřekne co.</p>
+          <p class="crit-say">„Ta tvoje prezentace mě moc nebavila.“</p>
+          <h3>Negativní dotazování <span class="tech-sub">(negative inquiry)</span></h3>
+          <p>Klidně se zeptám, co konkrétně vadí. Bez obrany a bez sarkasmu.</p>
+          <p class="crit-reply">„To mě mrzí. Co konkrétně tě nebavilo?“</p>
+        </article>
+        <article class="crit" style="--c:#765BA7">
+          <span class="crit-type">Manipulativní</span>
+          <p class="crit-how">Hodnotí mě jako člověka, bez konkrétní chyby.</p>
+          <p class="crit-say">„Ty jsi fakt sobec.“</p>
+          <h3>Otevřené dveře + dotaz <span class="tech-sub">(fogging)</span></h3>
+          <p>Souhlasím se zrnkem pravdy, nebráním se. Pak se zeptám, o co jde.</p>
+          <p class="crit-reply">„Jsou chvíle, kdy myslím hlavně na sebe. Kdy konkrétně ti to vadilo?“</p>
+        </article>
+      </div>
+
+      <div class="trainer" id="crit-trainer">
+        <h3 class="sub-h">Jaká je to kritika?</h3>
+        <p class="muted"><span id="ct-count"></span> Urči typ a zkus odpovědět. Pak se podívej na možnou odpověď.</p>
+        <p class="quote quote-sm" id="ct-text"></p>
+        <div class="tones" role="group" aria-label="Typ kritiky">
+          <button type="button" class="tone" data-crit="0">reálná konkrétní</button>
+          <button type="button" class="tone" data-crit="1">reálná nekonkrétní</button>
+          <button type="button" class="tone" data-crit="2">manipulativní</button>
+        </div>
+        <div class="ct-result" id="ct-result" aria-live="polite" hidden>
+          <p class="ct-verdict" id="ct-verdict"></p>
+          <p class="crit-reply" id="ct-reply"></p>
+        </div>
+        <button type="button" class="btn btn-quiet" id="ct-next">Další kritika →</button>
+      </div>
+
+      <h3 class="sub-h sub-h-gap">Otevřené dveře: souhlasím jen s tím, s čím souhlasit můžu</h3>
+      <p class="muted lead-gap">Tři způsoby, jak odpovědět na „Ty jsi naprosto nespolehlivý!“, aniž bych lhal/a sám/sama sobě:</p>
+      <dl class="brakes">
+        <div><dt>Skrytá pravda</dt><dd>„Jsou situace, kdy bych chtěl být spolehlivější, než jsem.“</dd></div>
+        <div><dt>Pravděpodobnost</dt><dd>„Připouštím, že to tak může vypadat.“ (Ne „že ti to tak může připadat“, to už míří na druhého.)</dd></div>
+        <div><dt>Obecná pravda</dt><dd>„S nespolehlivými lidmi se těžko spolupracuje.“</dd></div>
+      </dl>
+
+      <h3 class="sub-h sub-h-gap">Z manipulativní kritiky reálná</h3>
+      <p class="muted lead-gap">Jana na večírku ironicky vtipkovala. Druhý den za ní přijde Ivona:</p>
+      <div class="dialog dialog-wide">
+        <p class="dl-other">„Jano, ty jsi ale podrazák! To jsem si o tobě nemyslela.“<small>manipulativní kritika</small></p>
+        <p class="dl-me">„Připouštím, že to tak může vypadat. A o co konkrétně jde, Ivono?“<small>otevřené dveře + dotaz</small></p>
+        <p class="dl-other">„No, když nevíš, tak o nic.“</p>
+        <p class="dl-me">„Ráda bych tomu rozuměla. Mohla bys mi říct, co konkrétně jsem udělala?“<small>negativní dotazování</small></p>
+        <p class="dl-other">„Dělala sis legraci z mého účesu.“<small>teď už reálná konkrétní kritika</small></p>
+        <p class="dl-me dl-ok">„To je pravda. Mrzí mě to, asi jsem to přehnala. Co bych mohla udělat, aby to nepoznamenalo naše přátelství?“<small>negativní aserce</small></p>
+      </div>
+
+      <p class="help help-q"><b>Selektivní ignorace.</b> Na opakované rýpání, které mě jen zlobí, nemusím reagovat vůbec. Hodí se na dobírání, ne na kritiku, na které něco je.</p>
+    </section>
+
+    <!-- ── Meze ─────────────────────────────────────────────── -->
+    <section class="block wrap" id="meze" data-fold="a-meze" aria-labelledby="meze-title">
+      <header class="block-head">
+        <h2 id="meze-title">Kdy asertivita nestačí</h2>
+      </header>
+      <ul class="points points-3">
+        <li><b>Asertivita je možnost, ne povinnost.</b> Někdy NE neřeknu, i když nechci: když to za ten spor nestojí nebo mi na vztahu záleží víc.</li>
+        <li><b>Když jde o bezpečí, šikanu nebo opakované ponižování,</b> techniky nestačí. Tam patří říct si o pomoc dospělému.</li>
+        <li><b>Kultura a vztah hrají roli.</b> Co je u nás asertivní, může jinde, nebo vůči starší generaci, působit jako neúcta.</li>
+        <li class="point-key"><b>Co když ale chceme oba něco jiného a nárok nemá nikdo?</b> To už je konflikt. A o tom je další dovednost.</li>
+      </ul>
+    </section>
+
+    <!-- ── Test ─────────────────────────────────────────────── -->
+    <section class="block wrap" id="test" data-fold="a-test" aria-labelledby="test-title">
+      <header class="block-head">
+        <h2 id="test-title">Jak asertivní jsem?</h2>
+        <p class="block-sub">Krátký test podle Josepha DeVita. Odpovídej podle toho, jak to opravdu je, ne jak by to mělo být. Nic se nikam neukládá ani neodesílá.</p>
+      </header>
+      <form class="selftest" id="selftest">
+        <div class="st-scale" aria-hidden="true"><span>1 = nikdy nebo skoro nikdy</span><span>5 = vždy nebo skoro vždy</span></div>
+        <fieldset class="st-item"><legend>Řeknu svůj názor ve skupině, i když ostatní mají jiný.</legend><div class="st-opts"></div></fieldset>
+        <fieldset class="st-item"><legend>Když mě někdo požádá o něco, co dělat nechci, umím říct ne a necítím se provinile.</legend><div class="st-opts"></div></fieldset>
+        <fieldset class="st-item"><legend>Umím říct svůj názor i učiteli nebo jinému dospělému s autoritou.</legend><div class="st-opts"></div></fieldset>
+        <fieldset class="st-item"><legend>Bez obav začnu rozhovor s cizím člověkem, třeba v autobuse nebo na akci.</legend><div class="st-opts"></div></fieldset>
+        <fieldset class="st-item"><legend>Ozvu se, když někdo jedná způsobem, který zasahuje do mých práv.</legend><div class="st-opts"></div></fieldset>
+        <div class="st-result" aria-live="polite">
+          <p class="st-score"><span id="st-sum">–</span><small> / 25</small></p>
+          <p id="st-text" class="muted">Vyplň všech pět výroků.</p>
+        </div>
+      </form>
+
+      <h3 class="sub-h sub-h-gap">K zamyšlení</h3>
+      <ul class="points">
+        <li>V jakých situacích jsem spíš agresivní, pasivní nebo manipulativní?</li>
+        <li>Kdy se mi daří být asertivní? S kým je to pro mě nejtěžší?</li>
+      </ul>
+    </section>
+
+    <!-- ── Další dovednosti ─────────────────────────────────── -->
+    <section class="block wrap" id="dalsi" data-fold="a-dalsi" aria-labelledby="dalsi-title">
+      <header class="block-head">
+        <h2 id="dalsi-title">Další dovednosti</h2>
+      </header>
+      <div class="skills" id="skills-menu"></div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p><a href="komunikace.html">Atlas komunikace</a> · Komunikační dovednosti · H-PMC · Personality, Metaphysics &amp; Creativity.</p>
+  </footer>
+
+  <script type="module" src="js/komunikace.js?v=20261218"></script>
+</body>
+</html>

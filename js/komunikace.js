@@ -1,6 +1,6 @@
 // Atlas komunikace: sbalitelné oddíly a ukázka „jedna věta, tři vztahy“.
-import { collapsible, setAllFolded } from "./ui.js?v=20261127";
-import { renderSkills } from "./skills.js?v=20261127";
+import { collapsible, setAllFolded } from "./ui.js?v=20261218";
+import { renderSkills } from "./skills.js?v=20261218";
 
 renderSkills(document.getElementById("skills-menu"), document.body.dataset.skill || null);
 
@@ -56,3 +56,134 @@ document.querySelectorAll("[data-jo]").forEach((b) => b.addEventListener("click"
   b.setAttribute("aria-pressed", String(on));
   johari?.classList.toggle("jo-" + b.dataset.jo, on);
 }));
+
+// ── Asertivita ─────────────────────────────────────────────
+
+// Jedna situace, čtyři odpovědi.
+const STYLES = [
+  { name: "Pasivní", c: "#0078BF",
+    say: "„No… ten film mě moc neláká, ale jestli chceš, tak jo.“",
+    def: "Nezastanu se sám/sama sebe a neřeknu, co chci.",
+    inner: "„Důležité je, co chceš ty, já důležitý/á nejsem.“",
+    result: "Vztah na chvíli neohrozím, ale nedostanu, co chci, a dlouhodobě ztrácím sebeúctu." },
+  { name: "Agresivní", c: "#FF48B0",
+    say: "„Ty chceš fakt na tohle? Je ti pět?“",
+    def: "Řeknu, co chci, způsobem, který druhého nerespektuje nebo ho ohrožuje.",
+    inner: "„Tohle chci já. Co chceš ty, mě nezajímá.“",
+    result: "Často dosáhnu svého, ale druhého zbytečně zraním a vyvolám protiútok." },
+  { name: "Manipulativní", c: "#765BA7",
+    say: "„Tak tam běž s někým jiným. Já stejně budu zase celý večer sám doma…“",
+    def: "Neřeknu otevřeně, co chci, nebo tlačím na city druhého. Je to skrytá agrese, nebo skrytá pasivita.",
+    inner: "„Hádej, co chci, a cíť se provinile.“",
+    result: "Druhý musí věštit, co vlastně chci, a odchází s pocitem viny." },
+  { name: "Asertivní", c: "#00A95C",
+    say: "„Tenhle film mě neláká. Nechceš radši na něco jiného?“",
+    def: "Řeknu, co chci a potřebuji, s respektem a s ohledem na to, co chce druhý.",
+    inner: "„Respektuji sebe i tebe.“",
+    result: "Druhý ví, na čem je, a může se svobodně rozhodnout. Riskuji, že mě odmítne." },
+];
+const styleBtns = [...document.querySelectorAll(".tone[data-style]")];
+if (styleBtns.length) {
+  const out = (id) => document.getElementById(id);
+  const box = document.querySelector(".style-readout");
+  const setStyle = (i) => {
+    const s = STYLES[i];
+    styleBtns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    box.style.setProperty("--c", s.c);
+    out("style-say").textContent = s.say;
+    out("style-name").textContent = s.name;
+    out("style-def").textContent = s.def;
+    out("style-inner").textContent = s.inner;
+    out("style-result").textContent = s.result;
+  };
+  styleBtns.forEach((b) => b.addEventListener("click", () => setStyle(Number(b.dataset.style))));
+  setStyle(0);
+}
+
+// Práva a pověry: odkrývání pověr.
+const myths = [...document.querySelectorAll(".myth")];
+if (myths.length) {
+  const allBtn = document.getElementById("rights-all");
+  const sync = () => {
+    const all = myths.every((m) => m.getAttribute("aria-expanded") === "true");
+    allBtn.textContent = all ? "Skrýt všechny pověry" : "Ukázat všechny pověry";
+  };
+  myths.forEach((m) => m.addEventListener("click", () => {
+    m.setAttribute("aria-expanded", String(m.getAttribute("aria-expanded") !== "true"));
+    sync();
+  }));
+  allBtn.addEventListener("click", () => {
+    const show = !myths.every((m) => m.getAttribute("aria-expanded") === "true");
+    myths.forEach((m) => m.setAttribute("aria-expanded", String(show)));
+    sync();
+  });
+}
+
+// Jaká je to kritika? (0 reálná konkrétní, 1 reálná nekonkrétní, 2 manipulativní)
+const CRITS = [
+  ["„Domluvili jsme se na půl pátou a ty jsi přišla v pět.“", 0, "„To je pravda, přišla jsem pozdě. Příště ti napíšu, jakmile budu vědět, že to nestihnu.“"],
+  ["„Poslední dobou se s tebou nějak divně spolupracuje.“", 1, "„Rád/a bych to pochopil/a. Co konkrétně myslíš?“"],
+  ["„To je typický, ty nikdy nic nedotáhneš do konce.“", 2, "„Připouštím, že to tak může vypadat. Čeho konkrétně se to týká?“"],
+  ["„Dohodli jsme se, že na plakát napíšeš zdroje, a nejsou tam.“", 0, "„Jo, zapomněl/a jsem na ně. Doplním je o přestávce.“"],
+  ["„S tím referátem nejsem úplně spokojená.“ (učitelka)", 1, "„Co konkrétně byste tam potřebovala jinak?“"],
+  ["„Ty jsi teda kamarádka…“", 2, "„Asi jsem občas horší kamarádka, než bych chtěla. Co se stalo?“"],
+  ["„Slíbil jsi, že mi v neděli pošleš poznámky, a nic nepřišlo.“", 0, "„Máš pravdu, neposlal jsem je. Pošlu je dnes do osmi, bude to stačit?“"],
+  ["„Ta tvoje prezentace mě moc nebavila.“", 1, "„To mě mrzí. Co konkrétně tě nebavilo?“"],
+  ["„Ty jsi fakt sobec.“", 2, "„Jsou chvíle, kdy myslím hlavně na sebe. Kdy konkrétně ti to vadilo?“"],
+];
+const TYPES = ["reálná konkrétní", "reálná nekonkrétní", "manipulativní"];
+const TECH = ["negativní aserce: přiznám chybu a navrhnu nápravu", "negativní dotazování: zeptám se, co konkrétně vadí", "otevřené dveře a dotaz: souhlasím se zrnkem pravdy a zeptám se, o co jde"];
+const trainer = document.getElementById("crit-trainer");
+if (trainer) {
+  const critBtns = [...trainer.querySelectorAll("[data-crit]")];
+  const $ = (id) => document.getElementById(id);
+  let i = 0;
+  const show = () => {
+    const [text] = CRITS[i];
+    $("ct-count").textContent = `${i + 1} / ${CRITS.length}.`;
+    $("ct-text").textContent = text;
+    $("ct-result").hidden = true;
+    critBtns.forEach((b) => { b.setAttribute("aria-pressed", "false"); b.classList.remove("is-right", "is-wrong"); });
+  };
+  critBtns.forEach((b) => b.addEventListener("click", () => {
+    const pick = Number(b.dataset.crit);
+    const [, type, reply] = CRITS[i];
+    critBtns.forEach((x) => { x.setAttribute("aria-pressed", String(x === b)); x.classList.remove("is-right", "is-wrong"); });
+    b.classList.add(pick === type ? "is-right" : "is-wrong");
+    critBtns[type].classList.add("is-right");
+    $("ct-verdict").textContent = (pick === type ? "Ano, " : "Spíš ne. Je to ") + TYPES[type] + ". Technika: " + TECH[type] + ".";
+    $("ct-reply").textContent = reply;
+    $("ct-result").hidden = false;
+  }));
+  $("ct-next").addEventListener("click", () => { i = (i + 1) % CRITS.length; show(); });
+  show();
+}
+
+// Test asertivity (DeVito): nic se neukládá.
+const test = document.getElementById("selftest");
+if (test) {
+  test.querySelectorAll(".st-item").forEach((fs, q) => {
+    const opts = fs.querySelector(".st-opts");
+    for (let v = 1; v <= 5; v++) {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      Object.assign(input, { type: "radio", name: "st" + q, value: v });
+      const span = document.createElement("span");
+      span.textContent = v;
+      label.append(input, span);
+      opts.append(label);
+    }
+  });
+  const sumEl = document.getElementById("st-sum");
+  const textEl = document.getElementById("st-text");
+  test.addEventListener("change", () => {
+    const picked = [...test.querySelectorAll("input:checked")].map((x) => Number(x.value));
+    const sum = picked.reduce((a, b) => a + b, 0);
+    sumEl.textContent = picked.length ? sum : "–";
+    if (picked.length < 5) { textEl.textContent = `Zbývá vyplnit ${5 - picked.length} z 5.`; return; }
+    textEl.textContent = sum >= 20 ? "Kolem 20 bodů a víc: v těchto situacích se většinou ozveš za sebe."
+      : sum <= 10 ? "Kolem 10 bodů a méně: v těchto situacích spíš ustupuješ. Zkus si najít jednu, kde to příště zkusíš jinak."
+      : "Někde mezi: v některých situacích se ozveš, v jiných ustoupíš. Ve kterých?";
+  });
+  test.addEventListener("submit", (e) => e.preventDefault());
+}
