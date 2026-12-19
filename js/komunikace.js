@@ -187,3 +187,8 @@ if (test) {
   });
   test.addEventListener("submit", (e) => e.preventDefault());
 }
+
+// Ukázkové já-výroky: odkrytí po kliknutí.
+document.querySelectorAll(".sample").forEach((b) => b.addEventListener("click", () => {
+  b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
+}));

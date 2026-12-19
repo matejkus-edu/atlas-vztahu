@@ -662,3 +662,16 @@ a.skill .skill-status::after { content: " →"; }
 .rs-top, .rs-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .rs-grid { aspect-ratio: auto; min-height: 300px; }
 .rs-top span { overflow-wrap: anywhere; }
+
+/* ukázkové já-výroky */
+.advice-samples li { display: grid; gap: 8px; }
+.sample {
+  justify-self: start; font: inherit; text-align: left; cursor: pointer; color: var(--ink); padding: 6px 12px; border-radius: var(--r-sm);
+  border: 1.5px dashed var(--line); background: transparent;
+}
+.sample:hover { border-color: #00A95C; }
+.sample-q { color: var(--ink-2); font-size: 15px; }
+.sample-a { display: none; font-weight: 550; }
+.sample[aria-expanded="true"] { border-style: solid; border-color: transparent; background: color-mix(in srgb, #00A95C 13%, var(--paper)); border-radius: 16px 16px 16px 4px; }
+.sample[aria-expanded="true"] .sample-q { display: none; }
+.sample[aria-expanded="true"] .sample-a { display: inline; }
