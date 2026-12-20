@@ -153,6 +153,11 @@ h1 { margin: 0; font-size: clamp(30px, 4.4vw, 48px); line-height: 1.05; font-wei
 .otable td a { font-weight: 650; }
 .confirm { display: inline-flex; gap: 8px; align-items: center; }
 
+.bigq { margin: 0 0 10px; font-size: clamp(28px, 3.4vw, 40px); font-weight: 780; font-variation-settings: "wdth" 85; }
+.howto { margin: 0 0 12px; padding-left: 24px; display: grid; gap: 6px; font-size: 19px; }
+.gchip.big { font-size: 20px; padding: 14px 22px; }
+.sharebox { margin-top: 22px; padding: 16px 20px; border-radius: var(--r-md); background: color-mix(in srgb, var(--good) 10%, var(--paper)); border: 1.5px solid color-mix(in srgb, var(--good) 35%, transparent); }
+.sharebox .undo { margin-top: 10px; }
 /* all cards */
 .section { padding: 26px 0 6px; }
 .section h2 { margin: 0 0 4px; font-size: 30px; font-weight: 760; font-variation-settings: "wdth" 85; }
@@ -190,9 +195,9 @@ footer { padding: 30px 0 40px; color: var(--ink-2); font-size: 14px; }
   <div class="wrap">
     <p class="eyebrow">H-PMC · Výstup č. 4</p>
     <h1 id="title">Divadelní scény</h1>
-    <p class="lead" id="lead">Losování karet kdo – kde – co a komunikačních chyb a technik.</p>
+    <p class="lead" id="lead">Nastavte losování pro třídu. Skupiny si pak karty vylosují samy, každá na svém zařízení.</p>
     <nav class="tabs" id="tabs" aria-label="Části">
-      <a class="tab" href="#" data-view="draw">Losování</a>
+      <a class="tab" href="#" data-view="setup">Losování</a>
       <a class="tab" href="#karty" data-view="cards">Všechny karty</a>
       <a class="tab" href="https://matejkus-edu.github.io/atlas-vztahu/komunikace.html">Atlas komunikace ↗</a>
     </nav>
@@ -479,188 +484,174 @@ function deckCard(deck, idx, opts = {}) {
   </${opts.pick ? "button" : "div"}>`;
 }
 
-/* ───────────── Stav losování ───────────── */
-let S = load() || { cls: "L1A", classes: {} };
-function load() { try { const s = localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
-function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
-function blankClass() { return { n: 6, each: 2, pick2: true, mix: true, current: 0, groups: [] }; }
-function C() { if (!S.classes[S.cls]) S.classes[S.cls] = blankClass(); const c = S.classes[S.cls]; if (c.mix === undefined) c.mix = true; return c; }
-function ensureGroups() {
-  const c = C();
-  while (c.groups.length < c.n) c.groups.push({ step: "kdo", kdo: null, kde: null, co: null, offer: null, chyby: [], techniky: [], zolik: false });
-  // ubrat jen nezačaté skupiny od konce
-  while (c.groups.length > c.n) { const g = c.groups[c.groups.length - 1]; if (g.kdo === null && !g.offer) c.groups.pop(); else { c.n = c.groups.length; break; } }
-  if (c.current >= c.groups.length) c.current = c.groups.length - 1;
+/* ───────────── Nastavení losování (z odkazu) ───────────── */
+// Učitel nastaví třídu, počet skupin a počet karet; nastavení jede v odkazu,
+// který si skupiny otevřou na svém zařízení. Každé zařízení losuje samo,
+// takže se karty mezi skupinami můžou opakovat.
+function readCfg(p) {
+  const n = Math.max(1, Math.min(10, Number(p.get("n")) || 6));
+  const e = p.get("e") === "3" ? 3 : 2;
+  return { t: p.get("t") || "", n, e, m: p.get("m") !== "0", p: p.get("p") !== "0" };
 }
-const STEPS = ["kdo", "kde", "co", "chyby", "techniky", "hotovo"];
-const STEP_LABEL = { kdo: "Kdo", kde: "Kde", co: "Co", chyby: "Chyby", techniky: "Techniky", hotovo: "Hotovo" };
-
-function usedDeck(deck, except) {
-  const set = new Set();
-  C().groups.forEach((g, i) => {
-    if (g[deck] !== null) set.add(g[deck]);
-    if (i !== except && g.offer && g.step === deck) g.offer.forEach(x => set.add(x));
-  });
-  return set;
-}
-function drawOffer(gi) {
-  const c = C(), g = c.groups[gi], deck = g.step;
-  const used = usedDeck(deck, gi);
-  const avail = DECKS[deck].cards.map((_, i) => i).filter(i => !used.has(i));
-  g.offer = shuffle(avail).slice(0, c.pick2 ? 2 : 1);
-  g.fresh = true;
-}
-function pick(gi, idx) {
-  const g = C().groups[gi];
-  g[g.step] = idx; g.offer = null;
-  g.step = STEPS[STEPS.indexOf(g.step) + 1];
-}
-const key = arr => arr.slice().sort().join("|");
-function drawSet(gi, kind) {
-  const c = C(), g = c.groups[gi];
-  const all = kind === "chyby" ? CHYBY : TECHNIKY;
-  const taken = new Set(c.groups.filter((_, i) => i !== gi).map(o => key(o[kind])).filter(Boolean));
-  const one = () => c.mix
-    // každá karta z jiné oblasti (podle oddílu: naslouchání, zpětná vazba, asertivita)
-    ? shuffle(AREAS.map(a => a.key)).slice(0, c.each).map(a => shuffle(all.filter(x => x.area === a))[0].id)
-    : shuffle(all.map(x => x.id)).slice(0, c.each);
-  let set;
-  for (let t = 0; t < 300; t++) { set = one(); if (!taken.has(key(set))) break; }
-  g[kind] = set; g.fresh = true;
-}
-function swapCard(gi, id) {
-  const c = C(), g = c.groups[gi];
-  const kind = BY_ID[id].kind === "chyba" ? "chyby" : "techniky";
-  const pool = (kind === "chyby" ? CHYBY : TECHNIKY).filter(x => !c.mix || x.area === BY_ID[id].area).map(x => x.id).filter(x => !g[kind].includes(x));
-  const taken = new Set(c.groups.filter((_, i) => i !== gi).map(o => key(o[kind])));
-  let next = g[kind];
-  for (const cand of shuffle(pool)) { const s = g[kind].map(x => x === id ? cand : x); if (!taken.has(key(s))) { next = s; break; } }
-  const prev = g[kind];
-  g[kind] = next; g.zolik = true; g.swapped = next.find(x => !prev.includes(x)) || null;
-}
-function stepBack(gi) {
-  const g = C().groups[gi];
-  const i = STEPS.indexOf(g.step);
-  if (g.offer) { g.offer = null; return; }
-  if (g.step === "chyby" && g.chyby.length) { g.chyby = []; return; }
-  if (g.step === "techniky" && g.techniky.length) { g.techniky = []; return; }
-  if (i === 0) return;
-  const prev = STEPS[i - 1];
-  g.step = prev;
-  if (prev === "kdo" || prev === "kde" || prev === "co") g[prev] = null;
-}
-
-/* ───────────── Odkaz skupiny ───────────── */
-function groupParams(cls, gi, g) {
-  const p = new URLSearchParams({ t: cls, g: String(gi + 1), kdo: g.kdo + 1, kde: g.kde + 1, co: g.co + 1, ch: g.chyby.join(","), te: g.techniky.join(",") });
-  return p.toString();
-}
+function cfgParams(c) { return `los=1&t=${encodeURIComponent(c.t)}&n=${c.n}&e=${c.e}&m=${c.m ? 1 : 0}&p=${c.p ? 1 : 0}`; }
 function baseUrl() {
   if (/github\.io$/.test(location.hostname)) return location.origin + location.pathname;
   return PUBLIC_URL;
 }
-function groupUrl(cls, gi, g) { return baseUrl() + "#" + groupParams(cls, gi, g); }
+const STORE = "sceny-v2";
+function sget(k) { try { const s = localStorage.getItem(STORE + "|" + k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function sset(k, v) { try { localStorage.setItem(STORE + "|" + k, JSON.stringify(v)); } catch (e) {} }
 
-/* ───────────── Pohled: losování ───────────── */
-let confirmReset = false;
-function renderDraw() {
-  ensureGroups();
-  const c = C(), gi = c.current, g = c.groups[gi];
-  const stepIdx = STEPS.indexOf(g.step);
-  const stepsHtml = STEPS.map((s, i) => `<span class="${i < stepIdx ? "ok" : i === stepIdx ? "on" : ""}">${STEP_LABEL[s]}</span>`).join("");
+/* ───────────── Odkaz skupiny ───────────── */
+function groupParams(cls, gnum, g) {
+  return new URLSearchParams({ t: cls, g: String(gnum), kdo: g.kdo + 1, kde: g.kde + 1, co: g.co + 1, ch: g.chyby.join(","), te: g.techniky.join(",") }).toString();
+}
+function groupUrl(cls, gnum, g) { return baseUrl() + "#" + groupParams(cls, gnum, g); }
+
+/* ───────────── Pohled: nastavení pro učitele ───────────── */
+let T = sget("teacher") || { t: "L1A", n: 6, e: 2, m: true, p: true };
+function renderSetup() {
+  const link = baseUrl() + "#" + cfgParams(T);
+  app.innerHTML = `<div class="wrap">
+    <div class="toolbar">
+      <div class="tgroup"><span class="tlabel">Třída</span><div class="seg">${CLASSES.map(k => `<button data-cls="${k}" aria-pressed="${k === T.t}">${k}</button>`).join("")}</div></div>
+      <div class="tgroup"><span class="tlabel">Skupin</span><div class="stepper"><button data-n="-1" aria-label="Méně skupin">−</button><output>${T.n}</output><button data-n="1" aria-label="Více skupin">+</button></div></div>
+      <div class="tgroup"><span class="tlabel">Chyby + techniky</span><div class="seg"><button data-each="2" aria-pressed="${T.e === 2}">2 + 2</button><button data-each="3" aria-pressed="${T.e === 3}">3 + 3</button></div></div>
+      <label class="switch"><input type="checkbox" id="mix" ${T.m ? "checked" : ""}> Chyby i techniky každá z jiné oblasti</label>
+      <label class="switch"><input type="checkbox" id="pick2" ${T.p ? "checked" : ""}> Kdo/kde/co: vybrat 1 ze 2</label>
+    </div>
+    <section class="stage">
+      <div class="summary">
+        <div>
+          <h2 class="bigq">Losování pro ${esc(T.t)}</h2>
+          <ol class="howto">
+            <li>Každá skupina naskenuje kód jedním zařízením.</li>
+            <li>Vybere číslo své skupiny (1–${T.n}) a vylosuje si kdo, kde a co${T.p ? " (vždy 1 ze 2 karet)" : ""}, ${T.e} chyby a ${T.e} techniky${T.m ? ", každou z jiné oblasti" : ""}.</li>
+            <li>Jednu chybu nebo techniku může jednou vyměnit (žolík).</li>
+            <li>Na konci zkopíruje odkaz na své karty a pošle ho učiteli, třeba do Classroomu.</li>
+          </ol>
+          <p class="tlabel">Každé zařízení losuje samo, takže se jednotlivé karty mezi skupinami můžou opakovat.</p>
+          <div class="undo"><button class="btn quiet" data-act="copylink">Zkopírovat odkaz</button><a class="btn quiet" href="#${cfgParams(T)}" target="_blank" rel="noopener">Vyzkoušet</a><span class="tlabel" id="copied"></span></div>
+        </div>
+        <div class="qrbox"><p><b>Naskenujte jedním zařízením za skupinu</b></p><div id="qr"></div><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></div>
+      </div>
+    </section>
+  </div>`;
+  makeQr(link);
+  sset("teacher", T);
+}
+
+/* ───────────── Pohled: losování skupiny (na jejím zařízení) ───────────── */
+const STEPS = ["kdo", "kde", "co", "chyby", "techniky", "hotovo"];
+const STEP_LABEL = { kdo: "Kdo", kde: "Kde", co: "Co", chyby: "Chyby", techniky: "Techniky", hotovo: "Hotovo" };
+let CFG = null, G = null, GKEY = "";
+function freshGroup(num) { return { num, step: "kdo", kdo: null, kde: null, co: null, offer: null, chyby: [], techniky: [], zolik: false }; }
+function saveG() { sset(GKEY, G); }
+
+function drawOffer() {
+  const all = DECKS[G.step].cards.map((_, i) => i);
+  G.offer = shuffle(all).slice(0, CFG.p ? 2 : 1); G.fresh = true;
+}
+function pick(idx) { G[G.step] = idx; G.offer = null; G.step = STEPS[STEPS.indexOf(G.step) + 1]; }
+function drawSet(kind) {
+  const all = kind === "chyby" ? CHYBY : TECHNIKY;
+  G[kind] = CFG.m
+    // každá karta z jiné oblasti (podle oddílu: naslouchání, zpětná vazba, asertivita)
+    ? shuffle(AREAS.map(a => a.key)).slice(0, CFG.e).map(a => shuffle(all.filter(x => x.area === a))[0].id)
+    : shuffle(all.map(x => x.id)).slice(0, CFG.e);
+  G.fresh = true;
+}
+function swapCard(id) {
+  const kind = BY_ID[id].kind === "chyba" ? "chyby" : "techniky";
+  const pool = (kind === "chyby" ? CHYBY : TECHNIKY).filter(x => !CFG.m || x.area === BY_ID[id].area).map(x => x.id).filter(x => !G[kind].includes(x));
+  if (!pool.length) return;
+  const cand = shuffle(pool)[0];
+  G[kind] = G[kind].map(x => x === id ? cand : x); G.zolik = true; G.swapped = cand;
+}
+
+function renderDraw(p) {
+  CFG = readCfg(p);
+  const cfgKey = cfgParams(CFG);
+  $("#title").textContent = `Losování${CFG.t ? " · " + CFG.t : ""}`;
+  $("#lead").textContent = "Vylosujte si karty pro svou divadelní scénu. Losuje jedno zařízení za skupinu.";
+  $("#tabs").innerHTML = `<a class="tab" href="#karty">Všechny karty</a><a class="tab" href="${ATLAS}komunikace.html">Atlas komunikace ↗</a>`;
+  const num = sget(cfgKey + "|last");
+  if (!num) {
+    app.innerHTML = `<div class="wrap"><section class="stage">
+      <p class="prompt">Která jste skupina?<small>Vyberte číslo, které vám dal učitel.</small></p>
+      <div class="groups">${Array.from({ length: CFG.n }, (_, i) => `<button class="gchip big" data-gnum="${i + 1}">Skupina ${i + 1}</button>`).join("")}</div>
+    </section></div>`;
+    return;
+  }
+  GKEY = cfgKey + "|g" + num;
+  G = sget(GKEY) || freshGroup(num);
+  if (G.step === "hotovo") { location.replace("#" + groupParams(CFG.t, G.num, G)); return; }
+  const stepIdx = STEPS.indexOf(G.step);
+  const fresh = G.fresh; G.fresh = false;
   let body = "";
-  const fresh = g.fresh; g.fresh = false;
-
-  if (["kdo", "kde", "co"].includes(g.step)) {
-    const d = DECKS[g.step];
-    if (!g.offer) {
-      body = `<p class="prompt">${d.label}?<small>${g.step === "kdo" ? "Postavy a jejich vztah." : g.step === "kde" ? "Místo a svět." : "Co se stane: spouštěč."}${c.pick2 ? " Vytáhnete dvě karty a jednu si vyberete." : ""}</small></p>
-      <div class="center"><button class="btn big" data-act="offer">Táhnout ${c.pick2 ? "2 karty" : "kartu"}</button></div>`;
-    } else if (g.offer.length > 1) {
+  if (["kdo", "kde", "co"].includes(G.step)) {
+    const d = DECKS[G.step];
+    if (!G.offer) {
+      body = `<p class="prompt">${d.label}?<small>${G.step === "kdo" ? "Postavy a jejich vztah." : G.step === "kde" ? "Místo a svět." : "Co se stane: spouštěč."}${CFG.p ? " Vytáhnete dvě karty a jednu si vyberete." : ""}</small></p>
+      <div class="center"><button class="btn big" data-act="offer">Táhnout ${CFG.p ? "2 karty" : "kartu"}</button></div>`;
+    } else if (G.offer.length > 1) {
       body = `<p class="prompt">Vyberte si jednu kartu.<small>Druhá se vrátí do balíčku.</small></p>
-      <div class="offer">${g.offer.map((i, k) => deckCard(g.step, i, { pick: true, reveal: fresh, delay: k * 140 })).join("")}</div>`;
+      <div class="offer">${G.offer.map((i, k) => deckCard(G.step, i, { pick: true, reveal: fresh, delay: k * 140 })).join("")}</div>`;
     } else {
-      body = `<div class="offer">${deckCard(g.step, g.offer[0], { reveal: fresh })}</div>
-      <div class="undo"><button class="btn" data-pick="${g.offer[0]}">Pokračovat →</button></div>`;
+      body = `<div class="offer">${deckCard(G.step, G.offer[0], { reveal: fresh })}</div>
+      <div class="undo"><button class="btn" data-pick="${G.offer[0]}">Pokračovat →</button></div>`;
     }
-  } else if (g.step === "chyby" || g.step === "techniky") {
-    const kind = g.step, word = kind === "chyby" ? "chyby" : "techniky";
-    if (!g[kind].length) {
-      body = `<p class="prompt">${kind === "chyby" ? "Komunikační chyby a pasti" : "Techniky „zdravé“ komunikace"}<small>Táhnete ${c.each} karty${c.mix ? ", každou z jiné oblasti" : ""}.${!g.zolik ? " Jednu kartu z chyb nebo technik můžete jednou vyměnit (žolík)." : ""}</small></p>
-      <div class="center"><button class="btn big" data-act="set">Táhnout ${word}</button></div>`;
+  } else {
+    const kind = G.step;
+    if (!G[kind].length) {
+      body = `<p class="prompt">${kind === "chyby" ? "Komunikační chyby a pasti" : "Techniky „zdravé“ komunikace"}<small>Táhnete ${CFG.e} karty${CFG.m ? ", každou z jiné oblasti" : ""}.${!G.zolik ? " Jednu chybu nebo techniku můžete jednou vyměnit (žolík)." : ""}</small></p>
+      <div class="center"><button class="btn big" data-act="set">Táhnout ${kind}</button></div>`;
     } else {
-      body = `<p class="prompt">${kind === "chyby" ? "Vaše chyby" : "Vaše techniky"}<small>${g.zolik ? "Žolík už je použitý." : `Kartu můžete jednou vyměnit tlačítkem ↻ žolík${c.mix ? " (nová bude ze stejné oblasti)" : ""}.`}</small></p>
-      <div class="scards">${g[kind].map((id, k) => skillCard(id, { reveal: fresh || id === g.swapped, delay: fresh ? k * 160 : 0, swap: !g.zolik })).join("")}</div>
+      body = `<p class="prompt">${kind === "chyby" ? "Vaše chyby" : "Vaše techniky"}<small>${G.zolik ? "Žolík už je použitý." : `Jednu kartu můžete vyměnit tlačítkem ↻ žolík${CFG.m ? " (nová bude ze stejné oblasti)" : ""}. Žolík máte jen jeden na chyby i techniky dohromady.`}</small></p>
+      <div class="scards">${G[kind].map((id, k) => skillCard(id, { reveal: fresh || id === G.swapped, delay: fresh ? k * 160 : 0, swap: !G.zolik })).join("")}</div>
       <div class="undo"><button class="btn" data-act="next">${kind === "chyby" ? "Dál: techniky →" : "Hotovo →"}</button></div>`;
     }
-    g.swapped = null;
-  } else {
-    // hotovo
-    const url = groupUrl(S.cls, gi, g);
-    body = `<div class="summary">
-      <div>
-        <div class="sitch">${deckCard("kdo", g.kdo)}${deckCard("kde", g.kde)}${deckCard("co", g.co)}</div>
-        <div class="mini">
-          <div><h4 class="c">✕ Chyby</h4><ul>${g.chyby.map(id => `<li>${esc(BY_ID[id].title)} ${tagHtml(BY_ID[id].tags)}</li>`).join("")}</ul></div>
-          <div><h4 class="t">✓ Techniky</h4><ul>${g.techniky.map(id => `<li>${esc(BY_ID[id].title)} ${tagHtml(BY_ID[id].tags)}</li>`).join("")}</ul></div>
-        </div>
-      </div>
-      <div class="qrbox"><p><b>Karty skupiny na mobil</b></p><div id="qr"></div><p>Vyfoťte nebo naskenujte kód.<br>Najdete tam vysvětlení i odkazy do Atlasu.</p><p style="margin-top:8px"><a href="${esc(url)}" target="_blank" rel="noopener">Otevřít stránku skupiny</a></p></div>
-    </div>
-    <div class="undo">${gi < c.groups.length - 1 ? `<button class="btn" data-act="nextgroup">Další skupina →</button>` : `<span class="tlabel">Všechny skupiny této třídy jsou vylosované.</span>`}</div>`;
+    G.swapped = null;
   }
-
-  const groupsHtml = c.groups.map((o, i) => `<button class="gchip ${o.step === "hotovo" ? "done" : (o.kdo !== null || o.offer) ? "active" : ""}" data-group="${i}" aria-current="${i === gi}"><span class="dot"></span>Skupina ${i + 1}</button>`).join("");
-  const started = c.groups.some(o => o.kdo !== null || o.offer);
-
-  app.innerHTML = `
-  <div class="wrap">
-    <div class="toolbar">
-      <div class="tgroup"><span class="tlabel">Třída</span><div class="seg">${CLASSES.map(k => `<button data-cls="${k}" aria-pressed="${k === S.cls}">${k}</button>`).join("")}</div></div>
-      <div class="tgroup"><span class="tlabel">Skupin</span><div class="stepper"><button data-n="-1" aria-label="Méně skupin">−</button><output>${c.n}</output><button data-n="1" aria-label="Více skupin">+</button></div></div>
-      <div class="tgroup"><span class="tlabel">Chyby + techniky</span><div class="seg"><button data-each="2" aria-pressed="${c.each === 2}">2 + 2</button><button data-each="3" aria-pressed="${c.each === 3}">3 + 3</button></div></div>
-      <label class="switch"><input type="checkbox" id="pick2" ${c.pick2 ? "checked" : ""}> Kdo/kde/co: vybrat 1 ze 2</label>
-      <label class="switch"><input type="checkbox" id="mix" ${c.mix ? "checked" : ""}> Chyby i techniky každá z jiné oblasti</label>
-      <span class="spacer"></span>
-      ${confirmReset ? `<span class="confirm"><span class="tlabel">Smazat losování ${S.cls}?</span><button class="btn danger" data-act="reset-yes">Smazat</button><button class="btn quiet" data-act="reset-no">Ne</button></span>` : `<button class="btn quiet" data-act="reset" ${started ? "" : "disabled"}>Nové losování</button>`}
-    </div>
-    <div class="groups">${groupsHtml}</div>
-    <section class="stage" aria-live="polite">
-      <div class="stage-head"><h2>Skupina ${gi + 1}</h2><div class="steps">${stepsHtml}</div><span class="spacer"></span>${(stepIdx > 0 || g.offer) ? `<button class="btn quiet" data-act="back">↩ Vrátit krok</button>` : ""}</div>
-      ${body}
-    </section>
-    ${overviewHtml()}
-  </div>`;
-
-  if (g.step === "hotovo") makeQr(groupUrl(S.cls, gi, g));
-  save();
+  const stepsHtml = STEPS.map((s, i) => `<span class="${i < stepIdx ? "ok" : i === stepIdx ? "on" : ""}">${STEP_LABEL[s]}</span>`).join("");
+  const picked = ["kdo", "kde", "co"].filter(k => G[k] !== null);
+  app.innerHTML = `<div class="wrap"><section class="stage" aria-live="polite">
+    <div class="stage-head"><h2>Skupina ${G.num}</h2><div class="steps">${stepsHtml}</div><span class="spacer"></span>${stepIdx === 0 && !G.offer ? `<button class="btn quiet" data-act="regroup">Jiné číslo skupiny</button>` : ""}</div>
+    ${picked.length && stepIdx > 2 ? `<div class="sitch">${picked.map(k => deckCard(k, G[k])).join("")}</div>` : ""}
+    ${body}
+  </section></div>`;
+  saveG();
 }
 
-function overviewHtml() {
-  const c = C();
-  const rows = c.groups.map((g, i) => {
-    const t = id => esc(BY_ID[id].title);
-    return `<tr><td><b>${i + 1}</b></td>
-      <td>${g.kdo !== null ? esc(KDO[g.kdo]) : "–"}</td><td>${g.kde !== null ? esc(KDE[g.kde]) : "–"}</td><td>${g.co !== null ? esc(CO[g.co]) : "–"}</td>
-      <td>${g.chyby.map(t).join("<br>") || "–"}</td><td>${g.techniky.map(t).join("<br>") || "–"}</td>
-      <td>${g.step === "hotovo" ? `<a href="${esc(groupUrl(S.cls, i, g))}" target="_blank" rel="noopener">odkaz</a>` : ""}</td></tr>`;
-  }).join("");
-  return `<details class="overview"><summary>Přehled třídy ${S.cls}</summary>
-    <table class="otable"><thead><tr><th>#</th><th>Kdo</th><th>Kde</th><th>Co</th><th>Chyby</th><th>Techniky</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="undo"><button class="btn quiet" data-act="copy">Zkopírovat přehled jako text</button> <span class="tlabel" id="copied"></span></div>
-  </details>`;
-}
-function overviewText() {
-  const c = C();
-  return c.groups.map((g, i) => {
-    if (g.step !== "hotovo") return `${S.cls} – Skupina ${i + 1}: (nevylosováno)`;
-    return [`${S.cls} – Skupina ${i + 1}`,
-      `Kdo: ${KDO[g.kdo]}`, `Kde: ${KDE[g.kde]}`, `Co: ${CO[g.co]}`,
-      `Chyby: ${g.chyby.map(id => BY_ID[id].title).join("; ")}`,
-      `Techniky: ${g.techniky.map(id => BY_ID[id].title).join("; ")}`,
-      `Odkaz: ${groupUrl(S.cls, i, g)}`].join("\n");
-  }).join("\n\n");
-}
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has("los")) {
+    const cfgKey = cfgParams(readCfg(h));
+    if (b.dataset.gnum) { sset(cfgKey + "|last", Number(b.dataset.gnum)); return renderDraw(h); }
+    if (b.dataset.act === "regroup") { try { localStorage.removeItem(STORE + "|" + cfgKey + "|last"); } catch (err) {} return renderDraw(h); }
+    if (!G) return;
+    if (b.dataset.pick !== undefined) pick(Number(b.dataset.pick));
+    else if (b.dataset.swap && !G.zolik) swapCard(b.dataset.swap);
+    else if (b.dataset.act === "offer") drawOffer();
+    else if (b.dataset.act === "set") drawSet(G.step);
+    else if (b.dataset.act === "next") G.step = G.step === "chyby" ? "techniky" : "hotovo";
+    else return;
+    saveG(); return renderDraw(h);
+  }
+  // nastavení pro učitele
+  if (b.dataset.cls) T.t = b.dataset.cls;
+  else if (b.dataset.n) T.n = Math.max(1, Math.min(10, T.n + Number(b.dataset.n)));
+  else if (b.dataset.each) T.e = Number(b.dataset.each);
+  else if (b.dataset.act === "copylink") return copyText(baseUrl() + "#" + cfgParams(T), $("#copied"));
+  else if (b.dataset.act === "copygroup") return copyText(b.dataset.url, $("#copied"));
+  else return;
+  renderSetup();
+});
+app.addEventListener("change", e => {
+  if (e.target.id === "mix") { T.m = e.target.checked; renderSetup(); }
+  if (e.target.id === "pick2") { T.p = e.target.checked; renderSetup(); }
+});
 
 function makeQr(url) {
   const el = $("#qr"); if (!el) return;
@@ -670,38 +661,10 @@ function makeQr(url) {
   };
   if (window.qrcode || document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
 }
-
-app.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || b.disabled) return;
-  const c = C(), gi = c.current, g = c.groups?.[gi];
-  if (b.dataset.cls) { S.cls = b.dataset.cls; confirmReset = false; return renderDraw(); }
-  if (b.dataset.n) { c.n = Math.max(1, Math.min(8, c.n + Number(b.dataset.n))); return renderDraw(); }
-  if (b.dataset.each) { c.each = Number(b.dataset.each); return renderDraw(); }
-  if (b.dataset.group) { c.current = Number(b.dataset.group); return renderDraw(); }
-  if (b.dataset.pick !== undefined && g) { pick(gi, Number(b.dataset.pick)); return renderDraw(); }
-  if (b.dataset.swap && g && !g.zolik) { swapCard(gi, b.dataset.swap); return renderDraw(); }
-  const a = b.dataset.act;
-  if (a === "offer") { drawOffer(gi); return renderDraw(); }
-  if (a === "set") { drawSet(gi, g.step); return renderDraw(); }
-  if (a === "next") { g.step = g.step === "chyby" ? "techniky" : "hotovo"; return renderDraw(); }
-  if (a === "nextgroup") { c.current = Math.min(c.groups.length - 1, gi + 1); return renderDraw(); }
-  if (a === "back") { stepBack(gi); return renderDraw(); }
-  if (a === "reset") { confirmReset = true; return renderDraw(); }
-  if (a === "reset-no") { confirmReset = false; return renderDraw(); }
-  if (a === "reset-yes") { const keep = { n: c.n, each: c.each, pick2: c.pick2 }; S.classes[S.cls] = { ...blankClass(), ...keep }; confirmReset = false; return renderDraw(); }
-  if (a === "copy") {
-    const txt = overviewText(), out = $("#copied");
-    const done = () => { if (out) out.textContent = "Zkopírováno."; };
-    try { navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); } catch (err) { fallbackCopy(txt, done); }
-  }
-});
-app.addEventListener("change", e => {
-  if (e.target.id === "pick2") { C().pick2 = e.target.checked; renderDraw(); }
-  if (e.target.id === "mix") { C().mix = e.target.checked; renderDraw(); }
-});
-function fallbackCopy(txt, done) {
-  const ta = document.createElement("textarea"); ta.value = txt; document.body.append(ta); ta.select();
-  try { document.execCommand("copy"); done(); } catch (e) {} ta.remove();
+function copyText(txt, out) {
+  const done = () => { if (out) out.textContent = "Zkopírováno."; };
+  const fallback = () => { const ta = document.createElement("textarea"); ta.value = txt; document.body.append(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); };
+  try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (err) { fallback(); }
 }
 
 /* ───────────── Pohled: všechny karty ───────────── */
@@ -735,11 +698,14 @@ function renderGroup(p) {
   const kdo = n("kdo"), kde = n("kde"), co = n("co");
   const ch = (p.get("ch") || "").split(",").filter(id => BY_ID[id]);
   const te = (p.get("te") || "").split(",").filter(id => BY_ID[id]);
-  const cls = esc(p.get("t") || ""), gnum = esc(p.get("g") || "");
+  const cls = p.get("t") || "", gnum = p.get("g") || "";
   $("#title").textContent = `Skupina ${gnum}${cls ? " · " + cls : ""}`;
   $("#lead").textContent = "Vaše karty pro divadelní scénu. U chyb a technik najdete vysvětlení, příklad a odkaz do Atlasu komunikace.";
   $("#tabs").innerHTML = `<a class="tab" href="#karty" data-view="cards">Všechny karty</a><a class="tab" href="${ATLAS}komunikace.html">Atlas komunikace ↗</a>`;
+  const url = baseUrl() + location.hash;
   app.innerHTML = `<div class="wrap">
+    <div class="sharebox"><div><b>Pošlete tento odkaz učiteli</b> (třeba do Classroomu). Najdete přes něj své karty i později.</div>
+      <div class="undo"><button class="btn" data-act="copygroup" data-url="${esc(url)}">Zkopírovat odkaz</button><span class="tlabel" id="copied"></span></div></div>
     <section class="section"><h2>Situace</h2><p>Z těchto tří karet si vymyslete vlastní situaci, postavy a jejich svět.</p>
       <div class="sitch">${kdo !== null && KDO[kdo] ? deckCard("kdo", kdo) : ""}${kde !== null && KDE[kde] ? deckCard("kde", kde) : ""}${co !== null && CO[co] ? deckCard("co", co) : ""}</div>
     </section>
@@ -776,14 +742,14 @@ function renderGroup(p) {
 /* ───────────── Směrování ───────────── */
 const HEAD = { title: $("#title").textContent, lead: $("#lead").textContent, tabs: $("#tabs").innerHTML };
 function route() {
-  const h = location.hash.slice(1);
+  const h = location.hash.slice(1), p = new URLSearchParams(h);
   $("#title").textContent = HEAD.title; $("#lead").textContent = HEAD.lead; $("#tabs").innerHTML = HEAD.tabs;
-  const p = new URLSearchParams(h);
-  const tabs = document.querySelectorAll("#tabs .tab[data-view]");
+  G = null;
   if (p.get("kdo") || p.get("ch")) { renderGroup(p); window.scrollTo(0, 0); return; }
-  const view = h === "karty" ? "cards" : "draw";
-  tabs.forEach(t => t.setAttribute("aria-current", t.dataset.view === view ? "page" : "false"));
-  if (view === "cards") renderCards(); else renderDraw();
+  if (p.has("los")) { renderDraw(p); return; }
+  const view = h === "karty" ? "cards" : "setup";
+  document.querySelectorAll("#tabs .tab[data-view]").forEach(t => t.setAttribute("aria-current", t.dataset.view === view ? "page" : "false"));
+  if (view === "cards") renderCards(); else renderSetup();
 }
 window.addEventListener("hashchange", route);
 route();

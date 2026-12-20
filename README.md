@@ -6,7 +6,7 @@ Společně tvořený web třídy k bloku *Vztahy a komunikace* (H-PMC).
 - **Moje vztahy:** osobní mapa vztahů, pořadí hodnot, vlastní dvojice rub/líc a reflexe. Ukládá se jen v prohlížeči žáka a dá se stáhnout jako PDF.
 - **Atlas komunikace** (`komunikace.html`): druhá stránka ve stejném vzhledu, zatím typy komunikace (pět Helusových dvojic) a věcná a vztahová rovina. Obsah je přímo v HTML, takže se upravuje v souboru. Mezi oběma atlasy se přepíná tlačítky nahoře v úvodu.
 - **Komunikační dovednosti:** menu na konci Atlasu komunikace se vykresluje z `js/skills.js`. Každá dovednost má vlastní stránku (zatím `naslouchani.html`, `zpetna-vazba.html` a `asertivita.html`). Novou dovednost zveřejníš tak, že vytvoříš její stránku podle `naslouchani.html` a v `skills.js` jí doplníš `href`.
-- **Divadelní scény** (`sceny/`): losování karet pro výstup č. 4 (kdo – kde – co, komunikační chyby a techniky se štítky, vysvětlením a odkazy do Atlasu komunikace). Učitel losuje na projektoru, každá skupina dostane QR kód se stránkou svých karet. Karty jsou přímo v `sceny/index.html`; losování se ukládá jen v prohlížeči, ve kterém se losuje.
+- **Divadelní scény** (`sceny/`): losování karet pro výstup č. 4 (kdo – kde – co, komunikační chyby a techniky se štítky, vysvětlením a odkazy do Atlasu komunikace). Učitel nastaví třídu, počet skupin a počet karet a ukáže QR kód; každá skupina si karty vylosuje sama na jednom svém zařízení (karty se mezi skupinami můžou opakovat) a na konci pošle učiteli odkaz na své karty. Karty jsou přímo v `sceny/index.html`.
 - **Správa** (`admin.html`): schvalování příspěvků, úpravy, slučování duplicit, zapisování výsledků z hodiny, úprava typů vztahů a oddílů.
 
 ```
