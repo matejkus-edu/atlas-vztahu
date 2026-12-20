@@ -1,6 +1,6 @@
 // Atlas komunikace: sbalitelné oddíly a ukázka „jedna věta, tři vztahy“.
-import { collapsible, setAllFolded } from "./ui.js?v=20261218";
-import { renderSkills } from "./skills.js?v=20261218";
+import { collapsible, setAllFolded } from "./ui.js?v=20261220";
+import { renderSkills } from "./skills.js?v=20261220";
 
 renderSkills(document.getElementById("skills-menu"), document.body.dataset.skill || null);
 

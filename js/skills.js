@@ -35,7 +35,7 @@ export const SKILLS = [
     title: "Konflikty a jejich řešení",
     topic: "Konflikty a jejich řešení",
     desc: "Proč konflikty vznikají a jak se z nich dá společně vyjít.",
-    week: "7.–11. 12.",
+    week: null, // bez termínu: na dlaždici se ukáže „TBA“
     href: null,
     orbs: [[40, 50, 27, "#FF48B0"], [60, 50, 27, "#0078BF"]],
   },
@@ -80,7 +80,7 @@ export function renderSkills(el, current = null) {
     d.textContent = s.desc;
     const st = document.createElement("span");
     st.className = "skill-status";
-    st.textContent = s.id === current ? "Právě čteš" : open ? "Otevřít" : "Připravujeme · " + s.week;
+    st.textContent = s.id === current ? "Právě čteš" : open ? "Otevřít" : s.week ? "Připravujeme · " + s.week : "TBA";
     tile.append(no, h);
     if (topic.textContent) tile.append(topic);
     tile.append(d, st);
