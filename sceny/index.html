@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divadelní scény · losování</title>
+<meta name="claude:search" content="Losovací stránka pro školní divadelní scény o komunikaci. Učitel na projektoru losuje pro skupiny karty kdo, kde a co a komunikační chyby a techniky; každá skupina dostane QR kód se stránkou svých karet. Karty mají štítky naslouchání, zpětná vazba, asertivita, vysvětlení s příkladem a odkazy na výukový web.">
+<meta name="description" content="H-PMC, výstup č. 4: losování karet kdo–kde–co, komunikačních chyb a technik.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='24' cy='32' r='18' fill='%23E8743B' fill-opacity='.75'/%3E%3Ccircle cx='40' cy='32' r='18' fill='%230078BF' fill-opacity='.7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+<style>
+:root {
+  --paper: #FBFBF8; --paper-2: #F1F2F6; --card: #FFFFFF;
+  --ink: #1F2340; --ink-2: #565B7A; --line: #D8DAE4; --focus: #0078BF;
+  --bad: #C8283F; --good: #00805A;
+  --t-nasl: #0078BF; --t-zv: #E0398F; --t-as: #00838A; --t-ob: #765BA7;
+  --d-kdo: #E8743B; --d-kde: #00A95C; --d-co: #D9A400;
+  --font: "Bricolage Grotesque", system-ui, sans-serif;
+  --r-sm: 8px; --r-md: 14px; --wrap: 1180px; --gutter: clamp(16px, 4vw, 40px);
+  --shadow: 0 1px 2px rgba(31,35,64,.06), 0 6px 18px rgba(31,35,64,.07);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #151829; --paper-2: #1E2238; --card: #1B1F35; --ink: #EEF0FA; --ink-2: #A9AECB; --line: #343A5C; --focus: #6CC4FF; --bad: #FF7084; --good: #4FD19A; --t-nasl: #4DA8FF; --t-zv: #FF6FBF; --t-as: #2EC4C4; --t-ob: #A88DE0; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: var(--focus); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; padding: 28px 0 22px; border-bottom: 1.5px solid var(--line); }
+.hero .orbs { position: absolute; right: -60px; top: -70px; width: 360px; height: 260px; pointer-events: none; opacity: .9; }
+.hero .orbs circle { mix-blend-mode: multiply; }
+@media (max-width: 760px) { .hero .orbs { width: 190px; height: 140px; right: -80px; top: -60px; opacity: .5; } }
+@media (prefers-color-scheme: dark) { .hero .orbs circle { mix-blend-mode: screen; opacity: .5; } }
+.eyebrow { margin: 0 0 4px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+h1 { margin: 0; font-size: clamp(30px, 4.4vw, 48px); line-height: 1.05; font-weight: 780; font-variation-settings: "wdth" 85; letter-spacing: -.01em; }
+.lead { margin: 8px 0 0; color: var(--ink-2); max-width: 62ch; }
+.tabs { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.tab { padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--paper); cursor: pointer; font-weight: 600; text-decoration: none; color: var(--ink); font-size: 15px; }
+.tab[aria-current="page"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* toolbar */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding: 16px 0; border-bottom: 1.5px solid var(--line); }
+.tgroup { display: flex; align-items: center; gap: 8px; }
+.tlabel { font-size: 14px; color: var(--ink-2); font-weight: 600; }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 15px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.stepper button { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--paper); cursor: pointer; font-weight: 700; }
+.stepper output { min-width: 22px; text-align: center; font-weight: 700; }
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; }
+.switch input { width: 18px; height: 18px; accent-color: var(--ink); }
+.spacer { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); font-weight: 650; cursor: pointer; text-decoration: none; font-size: 16px; }
+.btn:hover { filter: brightness(1.15); }
+.btn.quiet { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.quiet:hover { border-color: var(--ink-2); filter: none; }
+.btn.big { padding: 16px 30px; font-size: 22px; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* groups strip */
+.groups { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 0 6px; }
+.gchip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--r-sm); border: 1.5px solid var(--line); background: var(--card); cursor: pointer; font-weight: 650; font-size: 15px; }
+.gchip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.gchip.done .dot { background: var(--good); }
+.gchip.active .dot { background: var(--d-kdo); }
+.gchip[aria-current="true"] { border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink) inset; }
+
+/* stage */
+.stage { padding: 18px 0 40px; min-height: 60vh; }
+.stage-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 14px; }
+.stage-head h2 { margin: 0; font-size: clamp(30px, 3.6vw, 44px); font-weight: 780; font-variation-settings: "wdth" 85; }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.steps span { font-size: 14px; font-weight: 650; padding: 4px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); }
+.steps span.on { background: var(--ink); color: var(--paper); }
+.steps span.ok { background: color-mix(in srgb, var(--good) 16%, var(--paper)); color: var(--good); }
+.prompt { font-size: clamp(20px, 2.2vw, 26px); font-weight: 650; margin: 8px 0 18px; }
+.prompt small { display: block; font-size: 16px; color: var(--ink-2); font-weight: 500; }
+.center { text-align: center; padding: 30px 0; }
+.undo { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* deck cards (kdo/kde/co) */
+.offer { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; max-width: 900px; }
+.dcard { position: relative; border-radius: 18px; padding: 26px 24px 24px; min-height: 190px; background: var(--card); border: 2px solid var(--deck); box-shadow: var(--shadow); text-align: left; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.dcard::before { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: var(--deck); opacity: .16; }
+.dcard .dk { font-size: 14px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--deck); }
+.dcard .dt { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.2; font-weight: 680; }
+.dcard.pickable { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.dcard.pickable:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(31,35,64,.16); }
+.dcard.pickable .hint { margin-top: auto; font-size: 15px; color: var(--ink-2); font-weight: 600; }
+.deck-kdo { --deck: var(--d-kdo); } .deck-kde { --deck: var(--d-kde); } .deck-co { --deck: var(--d-co); }
+
+/* skill cards (chyby/techniky) */
+.scards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.scard { position: relative; border-radius: var(--r-md); padding: 18px 20px 18px; background: var(--card); border: 1.5px solid var(--line); border-top: 6px solid var(--kind); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+.scard.chyba { --kind: var(--bad); } .scard.technika { --kind: var(--good); }
+.kind { font-size: 13px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; color: var(--kind); }
+.scard h3 { margin: 0; font-size: 23px; line-height: 1.2; font-weight: 720; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; color: var(--tc); background: color-mix(in srgb, var(--tc) 13%, var(--paper)); border: 1px solid color-mix(in srgb, var(--tc) 40%, transparent); }
+.tag.nasl { --tc: var(--t-nasl); } .tag.zv { --tc: var(--t-zv); } .tag.as { --tc: var(--t-as); } .tag.ob { --tc: var(--t-ob); }
+.scard p { margin: 0; }
+.ex { padding: 10px 14px; border-radius: var(--r-sm); background: var(--paper-2); font-style: italic; }
+.ex b { font-style: normal; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); display: block; margin-bottom: 2px; }
+.links { display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 600; margin-top: auto; padding-top: 4px; }
+.links a { text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+.swap { position: absolute; top: 12px; right: 12px; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1.5px dashed var(--ink-2); background: var(--paper); cursor: pointer; font-weight: 650; color: var(--ink-2); }
+.swap:hover { border-style: solid; color: var(--ink); }
+.stage .scard h3 { font-size: 26px; }
+.stage .scard p { font-size: 18px; }
+
+/* flip-in */
+.reveal { animation: flipIn .55s cubic-bezier(.2,.8,.2,1) both; transform-origin: 50% 50%; }
+@keyframes flipIn { from { opacity: 0; transform: perspective(900px) rotateY(80deg) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
+
+/* summary */
+.summary { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+@media (max-width: 860px) { .summary { grid-template-columns: 1fr; } }
+.sitch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+@media (max-width: 700px) { .sitch { grid-template-columns: 1fr; } }
+.sitch .dcard { min-height: 0; padding: 16px 18px; }
+.sitch .dcard .dt { font-size: 20px; }
+.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 700px) { .mini { grid-template-columns: 1fr; } }
+.mini h4 { margin: 0 0 6px; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+.mini h4.c { color: var(--bad); } .mini h4.t { color: var(--good); }
+.mini ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.mini li { padding: 8px 12px; border-radius: var(--r-sm); background: var(--card); border: 1.5px solid var(--line); font-weight: 650; font-size: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.qrbox { border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 18px; background: #fff; color: #1F2340; text-align: center; }
+.qrbox #qr { display: flex; justify-content: center; margin: 6px 0 10px; }
+.qrbox #qr svg { width: 230px; height: 230px; display: block; }
+.qrbox p { margin: 0; font-size: 15px; }
+.qrbox a { word-break: break-all; font-size: 13px; }
+
+/* overview */
+.overview { margin-top: 34px; border-top: 1.5px solid var(--line); padding-top: 18px; }
+.overview summary { cursor: pointer; font-weight: 700; font-size: 18px; }
+.otable { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+.otable th, .otable td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.otable th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+.otable td a { font-weight: 650; }
+.confirm { display: inline-flex; gap: 8px; align-items: center; }
+
+/* all cards */
+.section { padding: 26px 0 6px; }
+.section h2 { margin: 0 0 4px; font-size: 30px; font-weight: 760; font-variation-settings: "wdth" 85; }
+.section > p { margin: 0 0 14px; color: var(--ink-2); max-width: 70ch; }
+.decklists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+@media (max-width: 900px) { .decklists { grid-template-columns: 1fr; } }
+.decklists ol { margin: 0; padding-left: 26px; display: grid; gap: 4px; }
+.decklists h3 { margin: 0 0 8px; font-size: 20px; color: var(--deck); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+.filters button { border: 1.5px solid var(--line); background: var(--paper); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 650; font-size: 15px; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.cat { margin: 22px 0 10px; font-size: 22px; font-weight: 730; }
+.sub { margin: 14px 0 10px; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; font-weight: 750; }
+.sub.c { color: var(--bad); } .sub.t { color: var(--good); }
+
+/* group page */
+.rules { margin-top: 30px; border-top: 1.5px solid var(--line); padding-top: 14px; }
+.rules details { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.rules summary { cursor: pointer; font-weight: 700; font-size: 18px; }
+.rules ul { margin: 8px 0 0; padding-left: 22px; }
+.rules p { margin: 8px 0 0; }
+.ktable { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; }
+.ktable th, .ktable td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+footer { padding: 30px 0 40px; color: var(--ink-2); font-size: 14px; }
+@media print { .toolbar, .groups, .tabs, .undo, .swap, .overview { display: none !important; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="orbs" viewBox="0 0 360 260" aria-hidden="true">
+    <circle cx="150" cy="120" r="95" fill="#E8743B" fill-opacity=".45"/>
+    <circle cx="240" cy="110" r="95" fill="#0078BF" fill-opacity=".4"/>
+    <circle cx="200" cy="190" r="70" fill="#D9A400" fill-opacity=".45"/>
+  </svg>
+  <div class="wrap">
+    <p class="eyebrow">H-PMC · Výstup č. 4</p>
+    <h1 id="title">Divadelní scény</h1>
+    <p class="lead" id="lead">Losování karet kdo – kde – co a komunikačních chyb a technik.</p>
+    <nav class="tabs" id="tabs" aria-label="Části">
+      <a class="tab" href="#" data-view="draw">Losování</a>
+      <a class="tab" href="#karty" data-view="cards">Všechny karty</a>
+      <a class="tab" href="https://matejkus-edu.github.io/atlas-vztahu/komunikace.html">Atlas komunikace ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="wrap">Atlas komunikace · H-PMC · Personality, Metaphysics &amp; Creativity</footer>
+
+<script>
+"use strict";
+
+/* ───────────── Nastavení ───────────── */
+// Adresa, na které stránka běží pro žáky (odkazy a QR kódy skupin).
+const PUBLIC_URL = "https://matejkus-edu.github.io/atlas-vztahu/sceny/";
+const ATLAS = "https://matejkus-edu.github.io/atlas-vztahu/";
+const CLASSES = ["L1A", "L1B", "L1C"];
+const STORE_KEY = "sceny-losovani-v1";
+
+/* ───────────── Karty ───────────── */
+const KDO = [
+  "Nejlepší kamarádi od školky (+ další z party)",
+  "Sourozenci, z nichž jeden je o hodně starší (+ rodič nebo nevlastní sourozenec)",
+  "Dva bývalí nejlepší přátelé, kteří se po letech potkají (+ jejich současní kamarádi)",
+  "Kapela nebo taneční skupina těsně před vystoupením",
+  "Posádka lodi nebo vesmírné lodi a její kapitán/ka",
+  "Sousedé z jednoho paneláku, každý z jiné generace",
+  "Parta ze třídy a nováček, který do ní chce patřit",
+  "Rodič a dospívající (+ druhý rodič, sourozenec, prarodič)",
+  "Spolubydlící na pokoji na lyžáku nebo na výletě",
+  "Skupina, která dělá společný školní projekt",
+  "Soutěžní tým, který právě prohrává",
+  "Mistr/ka řemesla a učni: kovář, cukrář…",
+  "Stará parta na srazu po deseti letech",
+  "Dvojice, která spolu začala chodit, a jejich kamarádi",
+  "Noční hlídka hradu, muzea nebo majáku",
+  "Prarodiče a vnoučata",
+  "Spoluhráči z týmu (fotbal, florbal, esport) a trenér/ka",
+  "Panovník/panovnice a jeho/její rádci",
+  "Brigádníci a jejich vedoucí: fastfood, kino, koupaliště",
+  "Vedoucí na letním táboře a hlavní vedoucí",
+];
+const KDE = [
+  "Zaseknutý výtah",
+  "Pokoj na školním výletě po večerce",
+  "Narozeninová oslava u někoho doma",
+  "Vesmírná stanice daleko od Země",
+  "Šatna po prohraném zápase",
+  "Pustý ostrov po ztroskotání",
+  "Kuchyně, kde se tajně peče dort na překvapení",
+  "Festival nebo koncert",
+  "Nádraží, poslední spoj právě ujel",
+  "Středověký hrad nebo vesnice",
+  "Tělocvična nebo zkušebna těsně před vystoupením",
+  "Rodinná oslava u babičky",
+  "Nedělní rodinný oběd",
+  "Stan na festivalu, venku leje",
+  "Letiště, let je právě zrušený",
+  "Chata na horách, zapadaná sněhem",
+  "Kupé nočního vlaku",
+  "Letní tábor, večer u ohně",
+  "Tajná laboratoř",
+  "Stůl hostů na svatbě",
+  "Škola v roce 2080",
+  "Vlak nebo autobus cestou na výlet",
+  "Natáčení reality show",
+  "Autobus cestou z výletu",
+];
+const CO = [
+  "Někdo potřebuje velkou laskavost, a to hned.",
+  "Někdo nebyl pozvaný a zjistil to z fotek na sítích.",
+  "Někdo poslal dál screenshot soukromé konverzace.",
+  "Jeden člen skupiny nic nedělá a zítra je odevzdání.",
+  "Někdo zveřejnil fotku nebo video druhého bez jeho souhlasu.",
+  "Někdo prozradil, do koho je druhý zamilovaný.",
+  "Někdo přestal odpovídat na zprávy a nikdo neví proč.",
+  "Někdo si chce půjčit něco, na čem druhému hodně záleží.",
+  "Parta přemlouvá jednoho k něčemu, do čeho se mu nechce.",
+  "Něco se pokazilo, rozbilo nebo ztratilo a nikdo se nechce přiznat.",
+  "Někdo odvedl svou část práce špatně a ostatní mu to musí říct.",
+  "Někdo lhal a teď hrozí, že to praskne.",
+  "Zbyl jen jeden lístek, místo, kus jídla nebo zásoba, a chce ho každý.",
+  "Je potřeba rozdělit odměnu nebo zásluhy.",
+  "Do hodiny se musí rozhodnout a každý chce něco jiného.",
+  "Plán, který všichni dlouho chystali, se právě zhroutil.",
+  "Někdo dostal špatnou zprávu a nechce o tom mluvit, ale je to na něm znát.",
+  "Někdo se něčeho bojí a stydí se to přiznat.",
+  "Někdo nedodržel slib.",
+  "Někdo nový chce převzít vedení.",
+  "Jeden z nich dostal výhodu, kterou ostatní nemají.",
+  "Někdo chce, aby ostatní kvůli němu porušili pravidlo.",
+  "Je potřeba, aby se někdo obětoval pro nepříjemný úkol.",
+  "Někdo chce znát heslo, polohu nebo vidět telefon druhého.",
+  "Někdo dluží peníze a pořád je nevrací.",
+  "Někdo zrušil domluvený plán na poslední chvíli, už potřetí.",
+  "Rodiče těsně před velkou akcí něco zakázali.",
+  "Někdo chce odejít z party, týmu nebo kapely.",
+  "Místo, které chtěl jeden, dostal někdo jiný: v sestavě, sólo, role.",
+  "Někdo se chce omluvit za něco, co udělal už dávno.",
+];
+const DECKS = {
+  kdo: { label: "Kdo", cards: KDO, cls: "deck-kdo" },
+  kde: { label: "Kde", cards: KDE, cls: "deck-kde" },
+  co:  { label: "Co",  cards: CO,  cls: "deck-co"  },
+};
+
+const TAGS = {
+  nasl: "Naslouchání",
+  zv: "Zpětná vazba",
+  as: "Asertivita",
+  ob: "Obecně",
+};
+const L = {
+  naslTech: ["Naslouchání: Co dělat", ATLAS + "naslouchani.html#techniky"],
+  naslBrzdy: ["Naslouchání: Čemu se vyhnout", ATLAS + "naslouchani.html#brzdy"],
+  zvModel: ["Zpětná vazba: Jak ji dát", ATLAS + "zpetna-vazba.html#model"],
+  zvPasti: ["Zpětná vazba: Pasti", ATLAS + "zpetna-vazba.html#pasti"],
+  zvKdy: ["Zpětná vazba: Kdy ano a kdy ne", ATLAS + "zpetna-vazba.html#kdy"],
+  asStyly: ["Asertivita: Čtyři styly", ATLAS + "asertivita.html#styly"],
+  asManip: ["Asertivita: Manipulace", ATLAS + "asertivita.html#manipulace"],
+  asJa: ["Asertivita: Já-výrok", ATLAS + "asertivita.html#ja-vyrok"],
+  asDeska: ["Asertivita: Ohraná gramofonová deska", ATLAS + "asertivita.html#deska"],
+  asNe: ["Asertivita: Asertivní NE", ATLAS + "asertivita.html#ne"],
+  asKritika: ["Asertivita: Přijímání kritiky", ATLAS + "asertivita.html#kritika"],
+  roviny: ["Atlas komunikace: Věcná a vztahová rovina", ATLAS + "komunikace.html#roviny"],
+};
+
+// area = oddíl, do kterého karta patří v zadání; tags = štítky na kartě
+const CHYBY = [
+  // Naslouchání
+  { id: "nc1", area: "nasl", tags: ["nasl"], title: "Skákání do řeči",
+    text: "Druhého přeruším dřív, než domluví: doplním mu větu, začnu se vyptávat na detail nebo přejdu k vlastnímu tématu. Dávám tím najevo, že moje slovo je důležitější.",
+    ex: "„Včera mi táta řekl, že se asi budeme stěhovat, a já…“ – „Kam? Do Brna? Tam je to hrozný.“", links: [L.naslBrzdy] },
+  { id: "nc2", area: "nasl", tags: ["nasl"], title: "Stáčení řeči na sebe",
+    text: "Místo abych poslouchal/a, převedu rozhovor na svůj vlastní zážitek. Druhý přestane mluvit o tom, co ho trápí.",
+    ex: "„Nevzali mě do sestavy.“ – „Jo, to znám, mě loni taky nevzali do kapely, a to bylo teprv…“", links: [L.naslBrzdy] },
+  { id: "nc3", area: "nasl", tags: ["nasl"], title: "Zlehčování",
+    text: "Problém nebo emoce, o kterých druhý mluví, neberu dost vážně: shodím je, zlehčím nebo popřu. Druhý se dozví, že jeho starost „není nic“.",
+    ex: "„To je blbost, kvůli tomu fakt nemusíš být smutná.“", links: [L.naslBrzdy] },
+  { id: "nc4", area: "nasl", tags: ["nasl"], title: "Srovnávání",
+    text: "Situaci druhého srovnám se situací někoho jiného, komu je prý hůř nebo kdo to zvládl líp.",
+    ex: "„Buď rád, Tomášovi se rozbil celej mobil, ne jen displej.“", links: [L.naslBrzdy] },
+  { id: "nc5", area: "nasl", tags: ["nasl"], title: "Hodnocení pocitů",
+    text: "Posuzuji, jestli druhý cítí „správně“, místo abych jeho pocit vzal/a na vědomí.",
+    ex: "„Zbytečně to prožíváš, jsi přecitlivělá.“", links: [L.naslBrzdy] },
+  { id: "nc6", area: "nasl", tags: ["nasl", "zv"], title: "Nevyžádaná rada",
+    text: "Hned radím, co má druhý udělat, i když o radu nestál. Často potřebuje hlavně to, aby ho někdo vyslechl.",
+    ex: "„Tak mu prostě napiš, že končíš, a hotovo.“", links: [L.naslBrzdy, L.zvPasti] },
+  { id: "nc7", area: "nasl", tags: ["nasl"], title: "Domnělé porozumění (nepodložená jistota)",
+    text: "Tvrdím, že přesně vím, jak se druhý cítí, aniž bych se zeptal/a. Jeho zážitek tím překryju svým.",
+    ex: "„Přesně vím, jak ti je. To je úplně stejný, jako když…“", links: [L.naslBrzdy] },
+  { id: "nc8", area: "nasl", tags: ["nasl"], title: "Předčasné uklidňování",
+    text: "Uklidňuju dřív, než druhý vůbec řekl, co ho trápí. Rozhovor tím uzavřu. Uklidnění není špatně samo o sobě, jen když přijde moc brzy.",
+    ex: "„Neboj, to bude dobrý, ty to zvládneš.“ (dřív, než druhý domluví)", links: [L.naslBrzdy] },
+  { id: "nc9", area: "nasl", tags: ["nasl"], title: "Katastrofizace",
+    text: "Problém druhého ještě zvětším a předpovím mu nejhorší možný konec.",
+    ex: "„No tak to tě z týmu vyhodí, to je jistý.“", links: [L.naslBrzdy] },
+  { id: "nc10", area: "nasl", tags: ["nasl"], title: "Rozptýlení, odbíhající pozornost",
+    text: "Pozornost mám jinde: koukám do mobilu, dělám něco jiného, jsem myšlenkami pryč. Druhý to pozná, i když říkám „jo jo“.",
+    ex: "(scrolluje v mobilu) „Jo jo, poslouchám… Cos to říkal?“", links: [L.naslBrzdy] },
+  // Zpětná vazba
+  { id: "zc1", area: "zv", tags: ["zv"], title: "Nálepka (hodnocení)",
+    text: "Místo konkrétního chování hodnotím celého člověka. Druhý neví, co přesně má změnit, a začne se bránit. Platí i pro pozitivní nálepky („jsi borec“).",
+    ex: "„Jsi hrozně nespolehlivej.“", links: [L.zvPasti] },
+  { id: "zc2", area: "zv", tags: ["zv"], title: "„Věštění“ (interpretace chování)",
+    text: "Chování druhého přisoudím význam nebo úmysl, který nemůžu znát. Mluvím o tom, proč to udělal, místo o tom, co udělal.",
+    ex: "„Tobě na tom projektu vůbec nezáleží.“", links: [L.zvPasti] },
+  { id: "zc3", area: "zv", tags: ["zv"], title: "Zobecnění",
+    text: "Z jedné situace udělám pravidlo: vždycky, nikdy, pořád, všechno. Druhý se pak hádá o to „vždycky“, ne o tu jednu věc.",
+    ex: "„Vždycky všechno necháš na poslední chvíli.“", links: [L.zvPasti] },
+  { id: "zc4", area: "zv", tags: ["zv"], title: "Zpětná vazba na to, co nejde změnit",
+    text: "Komentuji něco, co druhý nemůže ovlivnit, třeba vzhled, hlas nebo to, co se už nedá vrátit. Zraní to a nic se tím nezlepší.",
+    ex: "„Ten tvůj hlas na tý nahrávce zní fakt divně.“", links: [L.zvKdy] },
+  { id: "zc5", area: "zv", tags: ["zv", "nasl"], title: "Zpětná vazba ve chvíli, kdy druhý potřebuje vyslechnout",
+    text: "Hodnotím nebo kritizuju ve chvíli, kdy druhý potřebuje spíš vyslechnout nebo podpořit.",
+    ex: "(kamarád je po prohraném zápase úplně zničený) „No, ale ten druhej gól byla fakt tvoje chyba.“", links: [L.zvKdy, L.naslTech] },
+  // Asertivita
+  { id: "ac1", area: "as", tags: ["as"], title: "Pasivita, ustoupení",
+    text: "Nevyjádřím, co chci, nezastanu se sebe a ustoupím, i když nechci. Navenek je klid, uvnitř to často bublá.",
+    ex: "„No… tak jo, klidně si ho vezmi.“ (i když nechce)", links: [L.asStyly] },
+  { id: "ac2", area: "as", tags: ["as"], title: "Agrese",
+    text: "Prosazuji to, co chci, bez respektu k druhému: útočím, vyčítám, křičím, ponižuju.",
+    ex: "„Ty seš fakt neschopnej! Okamžitě mi to vrať!“", links: [L.asStyly] },
+  { id: "ac3", area: "as", tags: ["as"], title: "Manipulace a citové vydírání",
+    text: "Neříkám otevřeně, co chci. Tlačím na city druhého a vyvolávám v něm vinu, strach nebo soucit, abych dosáhl/a svého oklikou. Patří sem i skrytá agrese (ironie, „měl bys“) a skrytá pasivita (sebelítost).",
+    ex: "„Jasně, jdi si s nima. Já tu zase budu sedět sama.“ / „Kdyby ti na mně záleželo, půjčil bys mi to.“", links: [L.asManip] },
+  { id: "ac4", area: "as", tags: ["as", "zv"], title: "Falešný já-výrok",
+    text: "Zní to jako já-výrok, ale místo popisu je v něm hodnocení, nebo místo pocitu obvinění.",
+    ex: "„Když se chováš jako sobec, štve mě to.“ / „Cítím, že jsi nespolehlivej.“", links: [L.asJa] },
+  { id: "ac5", area: "as", tags: ["as", "zv"], title: "Manipulativní kritika",
+    text: "Kritizuji druhého jako člověka, ne jeho konkrétní chybu v chování. Nemá na co odpovědět, jen se může bránit.",
+    ex: "„Ty jsi fakt sobec.“", links: [L.asKritika, L.zvPasti] },
+  { id: "ac6", area: "as", tags: ["as", "zv"], title: "Nekonkrétní kritika",
+    text: "Dám najevo, že se mi něco nelíbí, ale neřeknu co. Druhý neví, o čem přesně mluvím, a musí hádat.",
+    ex: "„To vystoupení bylo prostě divný.“", links: [L.zvModel, L.asKritika] },
+];
+
+const TECHNIKY = [
+  // Naslouchání
+  { id: "nt1", area: "nasl", tags: ["nasl"], title: "Parafráze",
+    text: "Vlastními slovy řeknu, jak rozumím tomu, co druhý říká, a ověřím si to. Druhý se cítí slyšený a může mě opravit.",
+    ex: "„Jestli tomu dobře rozumím, nevadí ti ani tak, žes nebyl pozvanej, ale žes to zjistil z fotek. Je to tak?“", links: [L.naslTech] },
+  { id: "nt2", area: "nasl", tags: ["nasl"], title: "Vyjádření pozornosti",
+    text: "Tělem i krátkými slovy dávám najevo, že vnímám: přitakávám („hm“, „chápu“, „aha“), přikyvuju, dívám se na druhého, odložím mobil.",
+    ex: "(odloží telefon a otočí se k ní) „Hm… aha… a co pak?“", links: [L.naslTech] },
+  { id: "nt3", area: "nasl", tags: ["nasl"], title: "Otevřené otázky, doptávání se",
+    text: "Ptám se tak, aby druhý mohl odpovědět víc než „ano“ nebo „ne“, a doptávám se na to, čemu nerozumím.",
+    ex: "„Co je na tom pro tebe nejhorší?“ / „Co myslíš tím, že tě to sejmulo?“", links: [L.naslTech] },
+  { id: "nt4", area: "nasl", tags: ["nasl"], title: "Pojmenování a uznání pocitu druhého",
+    text: "Pojmenuju pocit, který z druhého slyším. Bez hodnocení, jen jako nabídku, a uznám, že je to pro něj vážné.",
+    ex: "„Zní to, že tě to hodně zklamalo.“", links: [L.naslTech] },
+  { id: "nt5", area: "nasl", tags: ["nasl", "zv"], title: "Vyslechnout, nebo poradit?",
+    text: "Zeptám se, co druhý potřebuje. Radu dám, jen když o ni stojí.",
+    ex: "„Chceš, abych ti poradila, nebo spíš potřebuješ, abych tě vyslechla?“", links: [L.naslTech, L.zvKdy] },
+  // Zpětná vazba
+  { id: "zt1", area: "zv", tags: ["zv"], title: "Pozitivní zpětná vazba",
+    text: "Podle modelu: (1) popis – konkrétně, co se stalo, (2) dopad – co to udělalo se mnou, s výsledkem nebo s ostatními, (3) dál – co zachovat.",
+    ex: "„Jak jsi na začátku vtipně představil tým, všichni se uvolnili. Tohle si příště určitě nech.“", links: [L.zvModel] },
+  { id: "zt2", area: "zv", tags: ["zv"], title: "Korektivní zpětná vazba",
+    text: "Podle modelu: (1) popis – konkrétně, co se stalo, (2) dopad – co to udělalo se mnou, s výsledkem nebo s ostatními, (3) dál – co změnit, co udělat jinak.",
+    ex: "„Na zkoušku jsi přišel o půl hodiny později a museli jsme začít bez tebe, takže jsme nestihli projet konec. Příště dej vědět předem, ať můžeme upravit plán.“", links: [L.zvModel] },
+  // Asertivita a další
+  { id: "at1", area: "as", tags: ["as"], title: "Zpřesňující otázky (reakce na manipulaci)",
+    text: "Na manipulaci reaguju otázkou, co druhý vlastně chce. Přestanu „věštit“ a pomůžu mu, aby to řekl otevřeně.",
+    ex: "„Jak tomu mám rozumět? Znamená to, že chceš, abych dneska zůstal s tebou?“", links: [L.asManip] },
+  { id: "at2", area: "as", tags: ["as", "zv"], title: "Já-výrok",
+    text: "Otevřeně a s respektem řeknu, co se stalo, co to ve mně vyvolalo a co bych potřeboval/a: (1) když… → (2) cítím se… → (3) (protože…) → (4) potřeboval/a bych…",
+    ex: "„Když přeposíláš do skupiny, co ti napíšu, je mi to fakt nepříjemný, protože to bylo jen pro tebe. Potřebovala bych, abys to smazal a příště se zeptal.“", links: [L.asJa] },
+  { id: "at3", area: "as", tags: ["as"], title: "Ohraná gramofonová deska",
+    text: "Když chci něco, na co mám nárok: řeknu jasně, co se stalo a co chci, a pak to klidně opakuju stejnými slovy, ať druhý namítá cokoli. Nevysvětluju a nezvyšuju hlas.",
+    ex: "„Půjčil sis ode mě pět stovek. Chci je zpátky do pátku.“ – „Teď fakt nemám…“ – „Chci je zpátky do pátku.“", links: [L.asDeska] },
+  { id: "at4", area: "as", tags: ["as"], title: "Asertivní NE (+ návrh řešení)",
+    text: "Když mě někdo o něco prosí a já nechci, řeknu jasně „ne“ (ne „nemůžu“). Neomlouvám se, uvedu nanejvýš jeden důvod a můžu nabídnout náhradní řešení.",
+    ex: "„Ne, dneska nepřijdu. Ale zítra ti tu matiku klidně vysvětlím.“", links: [L.asNe] },
+  { id: "at5", area: "as", tags: ["as"], title: "Negativní aserce (přijetí reálné konkrétní kritiky)",
+    text: "Když kritika popisuje konkrétní chybu a je oprávněná: přiznám chybu a navrhnu nápravu. Neomlouvám se a nezdůvodňuju.",
+    ex: "„Slíbil jsi slidy a nic.“ – „Máš pravdu, neudělal jsem je. Do večera je pošlu, bude to stačit?“", links: [L.asKritika] },
+  { id: "at6", area: "as", tags: ["as"], title: "Negativní dotazování (přijetí nekonkrétní kritiky)",
+    text: "Když se druhému něco nelíbí, ale neřekne co, klidně se zeptám, co konkrétně mu vadí. Nebráním se a nejsem ironický/á.",
+    ex: "„To mě mrzí. Co konkrétně ti na tom vystoupení přišlo divný?“", links: [L.asKritika] },
+  { id: "at7", area: "as", tags: ["as"], title: "Otevřené dveře + dotaz (přijetí manipulativní kritiky)",
+    text: "Když mě druhý hodnotí jako člověka, souhlasím s tím, na čem může být zrnko pravdy, nebráním se, a pak se zeptám, o co konkrétně jde.",
+    ex: "„Ty jsi fakt sobec.“ – „Jsou chvíle, kdy myslím hlavně na sebe. Kdy konkrétně ti to vadilo?“", links: [L.asKritika] },
+  { id: "at8", area: "as", tags: ["ob"], title: "Metakomunikace",
+    text: "Zastavím se a mluvím o tom, jak spolu mluvíme. Hodí se hlavně, když se ze sporu o věc stává spor o vztah.",
+    ex: "„Počkej. Mám pocit, že už se nehádáme o ten lístek, ale o to, kdo z nás je pro partu důležitější. Nechceš si promluvit o tomhle?“", links: [L.roviny] },
+];
+const AREAS = [
+  { key: "nasl", title: "Naslouchání" },
+  { key: "zv", title: "Zpětná vazba a kritika" },
+  { key: "as", title: "Asertivita a další dovednosti" },
+];
+const BY_ID = Object.fromEntries([...CHYBY.map(c => [c.id, { ...c, kind: "chyba" }]), ...TECHNIKY.map(c => [c.id, { ...c, kind: "technika" }])]);
+
+/* ───────────── Pomocné ───────────── */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const app = $("#app");
+
+function tagHtml(tags) { return `<div class="tags">${tags.map(t => `<span class="tag ${t}">${TAGS[t]}</span>`).join("")}</div>`; }
+function skillCard(id, opts = {}) {
+  const c = BY_ID[id];
+  if (!c) return "";
+  const links = (opts.links !== false) ? `<div class="links">${c.links.map(([t, h]) => `<a href="${h}" target="_blank" rel="noopener">${esc(t)} →</a>`).join("")}</div>` : "";
+  const swap = opts.swap ? `<button class="swap" data-swap="${c.id}" title="Vyměnit tuto kartu (žolík)">↻ žolík</button>` : "";
+  return `<article class="scard ${c.kind} ${opts.reveal ? "reveal" : ""}" style="${opts.delay ? `animation-delay:${opts.delay}ms` : ""}">
+    ${swap}
+    <div class="kind">${c.kind === "chyba" ? "✕ Chyba, past" : "✓ Technika"}</div>
+    <h3>${esc(c.title)}</h3>
+    ${tagHtml(c.tags)}
+    <p>${esc(c.text)}</p>
+    <p class="ex"><b>Například</b>${esc(c.ex)}</p>
+    ${links}
+  </article>`;
+}
+function deckCard(deck, idx, opts = {}) {
+  const d = DECKS[deck];
+  return `<${opts.pick ? "button" : "div"} class="dcard ${d.cls} ${opts.pick ? "pickable" : ""} ${opts.reveal ? "reveal" : ""}" ${opts.pick ? `data-pick="${idx}"` : ""} style="${opts.delay ? `animation-delay:${opts.delay}ms` : ""}">
+    <span class="dk">${d.label}</span>
+    <span class="dt">${esc(d.cards[idx])}</span>
+    ${opts.pick ? `<span class="hint">Vybrat tuto kartu</span>` : ""}
+  </${opts.pick ? "button" : "div"}>`;
+}
+
+/* ───────────── Stav losování ───────────── */
+let S = load() || { cls: "L1A", classes: {} };
+function load() { try { const s = localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function blankClass() { return { n: 6, each: 2, pick2: true, current: 0, groups: [] }; }
+function C() { if (!S.classes[S.cls]) S.classes[S.cls] = blankClass(); return S.classes[S.cls]; }
+function ensureGroups() {
+  const c = C();
+  while (c.groups.length < c.n) c.groups.push({ step: "kdo", kdo: null, kde: null, co: null, offer: null, chyby: [], techniky: [], zolik: false });
+  // ubrat jen nezačaté skupiny od konce
+  while (c.groups.length > c.n) { const g = c.groups[c.groups.length - 1]; if (g.kdo === null && !g.offer) c.groups.pop(); else { c.n = c.groups.length; break; } }
+  if (c.current >= c.groups.length) c.current = c.groups.length - 1;
+}
+const STEPS = ["kdo", "kde", "co", "chyby", "techniky", "hotovo"];
+const STEP_LABEL = { kdo: "Kdo", kde: "Kde", co: "Co", chyby: "Chyby", techniky: "Techniky", hotovo: "Hotovo" };
+
+function usedDeck(deck, except) {
+  const set = new Set();
+  C().groups.forEach((g, i) => {
+    if (g[deck] !== null) set.add(g[deck]);
+    if (i !== except && g.offer && g.step === deck) g.offer.forEach(x => set.add(x));
+  });
+  return set;
+}
+function drawOffer(gi) {
+  const c = C(), g = c.groups[gi], deck = g.step;
+  const used = usedDeck(deck, gi);
+  const avail = DECKS[deck].cards.map((_, i) => i).filter(i => !used.has(i));
+  g.offer = shuffle(avail).slice(0, c.pick2 ? 2 : 1);
+  g.fresh = true;
+}
+function pick(gi, idx) {
+  const g = C().groups[gi];
+  g[g.step] = idx; g.offer = null;
+  g.step = STEPS[STEPS.indexOf(g.step) + 1];
+}
+const key = arr => arr.slice().sort().join("|");
+function drawSet(gi, kind) {
+  const c = C(), g = c.groups[gi];
+  const pool = (kind === "chyby" ? CHYBY : TECHNIKY).map(x => x.id);
+  const taken = new Set(c.groups.filter((_, i) => i !== gi).map(o => key(o[kind])).filter(Boolean));
+  let set;
+  for (let t = 0; t < 300; t++) { set = shuffle(pool).slice(0, c.each); if (!taken.has(key(set))) break; }
+  g[kind] = set; g.fresh = true;
+}
+function swapCard(gi, id) {
+  const c = C(), g = c.groups[gi];
+  const kind = BY_ID[id].kind === "chyba" ? "chyby" : "techniky";
+  const pool = (kind === "chyby" ? CHYBY : TECHNIKY).map(x => x.id).filter(x => !g[kind].includes(x));
+  const taken = new Set(c.groups.filter((_, i) => i !== gi).map(o => key(o[kind])));
+  let next = g[kind];
+  for (const cand of shuffle(pool)) { const s = g[kind].map(x => x === id ? cand : x); if (!taken.has(key(s))) { next = s; break; } }
+  const prev = g[kind];
+  g[kind] = next; g.zolik = true; g.swapped = next.find(x => !prev.includes(x)) || null;
+}
+function stepBack(gi) {
+  const g = C().groups[gi];
+  const i = STEPS.indexOf(g.step);
+  if (g.offer) { g.offer = null; return; }
+  if (g.step === "chyby" && g.chyby.length) { g.chyby = []; return; }
+  if (g.step === "techniky" && g.techniky.length) { g.techniky = []; return; }
+  if (i === 0) return;
+  const prev = STEPS[i - 1];
+  g.step = prev;
+  if (prev === "kdo" || prev === "kde" || prev === "co") g[prev] = null;
+}
+
+/* ───────────── Odkaz skupiny ───────────── */
+function groupParams(cls, gi, g) {
+  const p = new URLSearchParams({ t: cls, g: String(gi + 1), kdo: g.kdo + 1, kde: g.kde + 1, co: g.co + 1, ch: g.chyby.join(","), te: g.techniky.join(",") });
+  return p.toString();
+}
+function baseUrl() {
+  if (/github\.io$/.test(location.hostname)) return location.origin + location.pathname;
+  return PUBLIC_URL;
+}
+function groupUrl(cls, gi, g) { return baseUrl() + "#" + groupParams(cls, gi, g); }
+
+/* ───────────── Pohled: losování ───────────── */
+let confirmReset = false;
+function renderDraw() {
+  ensureGroups();
+  const c = C(), gi = c.current, g = c.groups[gi];
+  const stepIdx = STEPS.indexOf(g.step);
+  const stepsHtml = STEPS.map((s, i) => `<span class="${i < stepIdx ? "ok" : i === stepIdx ? "on" : ""}">${STEP_LABEL[s]}</span>`).join("");
+  let body = "";
+  const fresh = g.fresh; g.fresh = false;
+
+  if (["kdo", "kde", "co"].includes(g.step)) {
+    const d = DECKS[g.step];
+    if (!g.offer) {
+      body = `<p class="prompt">${d.label}?<small>${g.step === "kdo" ? "Postavy a jejich vztah." : g.step === "kde" ? "Místo a svět." : "Co se stane: spouštěč."}${c.pick2 ? " Vytáhnete dvě karty a jednu si vyberete." : ""}</small></p>
+      <div class="center"><button class="btn big" data-act="offer">Táhnout ${c.pick2 ? "2 karty" : "kartu"}</button></div>`;
+    } else if (g.offer.length > 1) {
+      body = `<p class="prompt">Vyberte si jednu kartu.<small>Druhá se vrátí do balíčku.</small></p>
+      <div class="offer">${g.offer.map((i, k) => deckCard(g.step, i, { pick: true, reveal: fresh, delay: k * 140 })).join("")}</div>`;
+    } else {
+      body = `<div class="offer">${deckCard(g.step, g.offer[0], { reveal: fresh })}</div>
+      <div class="undo"><button class="btn" data-pick="${g.offer[0]}">Pokračovat →</button></div>`;
+    }
+  } else if (g.step === "chyby" || g.step === "techniky") {
+    const kind = g.step, word = kind === "chyby" ? "chyby" : "techniky";
+    if (!g[kind].length) {
+      body = `<p class="prompt">${kind === "chyby" ? "Komunikační chyby a pasti" : "Techniky „zdravé“ komunikace"}<small>Táhnete ${c.each} karty.${!g.zolik ? " Jednu kartu z chyb nebo technik můžete jednou vyměnit (žolík)." : ""}</small></p>
+      <div class="center"><button class="btn big" data-act="set">Táhnout ${word}</button></div>`;
+    } else {
+      body = `<p class="prompt">${kind === "chyby" ? "Vaše chyby" : "Vaše techniky"}<small>${g.zolik ? "Žolík už je použitý." : "Kartu můžete jednou vyměnit tlačítkem ↻ žolík."}</small></p>
+      <div class="scards">${g[kind].map((id, k) => skillCard(id, { reveal: fresh || id === g.swapped, delay: fresh ? k * 160 : 0, swap: !g.zolik })).join("")}</div>
+      <div class="undo"><button class="btn" data-act="next">${kind === "chyby" ? "Dál: techniky →" : "Hotovo →"}</button></div>`;
+    }
+    g.swapped = null;
+  } else {
+    // hotovo
+    const url = groupUrl(S.cls, gi, g);
+    body = `<div class="summary">
+      <div>
+        <div class="sitch">${deckCard("kdo", g.kdo)}${deckCard("kde", g.kde)}${deckCard("co", g.co)}</div>
+        <div class="mini">
+          <div><h4 class="c">✕ Chyby</h4><ul>${g.chyby.map(id => `<li>${esc(BY_ID[id].title)} ${tagHtml(BY_ID[id].tags)}</li>`).join("")}</ul></div>
+          <div><h4 class="t">✓ Techniky</h4><ul>${g.techniky.map(id => `<li>${esc(BY_ID[id].title)} ${tagHtml(BY_ID[id].tags)}</li>`).join("")}</ul></div>
+        </div>
+      </div>
+      <div class="qrbox"><p><b>Karty skupiny na mobil</b></p><div id="qr"></div><p>Vyfoťte nebo naskenujte kód.<br>Najdete tam vysvětlení i odkazy do Atlasu.</p><p style="margin-top:8px"><a href="${esc(url)}" target="_blank" rel="noopener">Otevřít stránku skupiny</a></p></div>
+    </div>
+    <div class="undo">${gi < c.groups.length - 1 ? `<button class="btn" data-act="nextgroup">Další skupina →</button>` : `<span class="tlabel">Všechny skupiny této třídy jsou vylosované.</span>`}</div>`;
+  }
+
+  const groupsHtml = c.groups.map((o, i) => `<button class="gchip ${o.step === "hotovo" ? "done" : (o.kdo !== null || o.offer) ? "active" : ""}" data-group="${i}" aria-current="${i === gi}"><span class="dot"></span>Skupina ${i + 1}</button>`).join("");
+  const started = c.groups.some(o => o.kdo !== null || o.offer);
+
+  app.innerHTML = `
+  <div class="wrap">
+    <div class="toolbar">
+      <div class="tgroup"><span class="tlabel">Třída</span><div class="seg">${CLASSES.map(k => `<button data-cls="${k}" aria-pressed="${k === S.cls}">${k}</button>`).join("")}</div></div>
+      <div class="tgroup"><span class="tlabel">Skupin</span><div class="stepper"><button data-n="-1" aria-label="Méně skupin">−</button><output>${c.n}</output><button data-n="1" aria-label="Více skupin">+</button></div></div>
+      <div class="tgroup"><span class="tlabel">Chyby + techniky</span><div class="seg"><button data-each="2" aria-pressed="${c.each === 2}">2 + 2</button><button data-each="3" aria-pressed="${c.each === 3}">3 + 3</button></div></div>
+      <label class="switch"><input type="checkbox" id="pick2" ${c.pick2 ? "checked" : ""}> Kdo/kde/co: vybrat 1 ze 2</label>
+      <span class="spacer"></span>
+      ${confirmReset ? `<span class="confirm"><span class="tlabel">Smazat losování ${S.cls}?</span><button class="btn danger" data-act="reset-yes">Smazat</button><button class="btn quiet" data-act="reset-no">Ne</button></span>` : `<button class="btn quiet" data-act="reset" ${started ? "" : "disabled"}>Nové losování</button>`}
+    </div>
+    <div class="groups">${groupsHtml}</div>
+    <section class="stage" aria-live="polite">
+      <div class="stage-head"><h2>Skupina ${gi + 1}</h2><div class="steps">${stepsHtml}</div><span class="spacer"></span>${(stepIdx > 0 || g.offer) ? `<button class="btn quiet" data-act="back">↩ Vrátit krok</button>` : ""}</div>
+      ${body}
+    </section>
+    ${overviewHtml()}
+  </div>`;
+
+  if (g.step === "hotovo") makeQr(groupUrl(S.cls, gi, g));
+  save();
+}
+
+function overviewHtml() {
+  const c = C();
+  const rows = c.groups.map((g, i) => {
+    const t = id => esc(BY_ID[id].title);
+    return `<tr><td><b>${i + 1}</b></td>
+      <td>${g.kdo !== null ? esc(KDO[g.kdo]) : "–"}</td><td>${g.kde !== null ? esc(KDE[g.kde]) : "–"}</td><td>${g.co !== null ? esc(CO[g.co]) : "–"}</td>
+      <td>${g.chyby.map(t).join("<br>") || "–"}</td><td>${g.techniky.map(t).join("<br>") || "–"}</td>
+      <td>${g.step === "hotovo" ? `<a href="${esc(groupUrl(S.cls, i, g))}" target="_blank" rel="noopener">odkaz</a>` : ""}</td></tr>`;
+  }).join("");
+  return `<details class="overview"><summary>Přehled třídy ${S.cls}</summary>
+    <table class="otable"><thead><tr><th>#</th><th>Kdo</th><th>Kde</th><th>Co</th><th>Chyby</th><th>Techniky</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="undo"><button class="btn quiet" data-act="copy">Zkopírovat přehled jako text</button> <span class="tlabel" id="copied"></span></div>
+  </details>`;
+}
+function overviewText() {
+  const c = C();
+  return c.groups.map((g, i) => {
+    if (g.step !== "hotovo") return `${S.cls} – Skupina ${i + 1}: (nevylosováno)`;
+    return [`${S.cls} – Skupina ${i + 1}`,
+      `Kdo: ${KDO[g.kdo]}`, `Kde: ${KDE[g.kde]}`, `Co: ${CO[g.co]}`,
+      `Chyby: ${g.chyby.map(id => BY_ID[id].title).join("; ")}`,
+      `Techniky: ${g.techniky.map(id => BY_ID[id].title).join("; ")}`,
+      `Odkaz: ${groupUrl(S.cls, i, g)}`].join("\n");
+  }).join("\n\n");
+}
+
+function makeQr(url) {
+  const el = $("#qr"); if (!el) return;
+  const go = () => {
+    if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+    else el.innerHTML = `<p style="font-size:14px">QR kód se nenačetl, použijte odkaz níže.</p>`;
+  };
+  if (window.qrcode || document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
+}
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const c = C(), gi = c.current, g = c.groups?.[gi];
+  if (b.dataset.cls) { S.cls = b.dataset.cls; confirmReset = false; return renderDraw(); }
+  if (b.dataset.n) { c.n = Math.max(1, Math.min(8, c.n + Number(b.dataset.n))); return renderDraw(); }
+  if (b.dataset.each) { c.each = Number(b.dataset.each); return renderDraw(); }
+  if (b.dataset.group) { c.current = Number(b.dataset.group); return renderDraw(); }
+  if (b.dataset.pick !== undefined && g) { pick(gi, Number(b.dataset.pick)); return renderDraw(); }
+  if (b.dataset.swap && g && !g.zolik) { swapCard(gi, b.dataset.swap); return renderDraw(); }
+  const a = b.dataset.act;
+  if (a === "offer") { drawOffer(gi); return renderDraw(); }
+  if (a === "set") { drawSet(gi, g.step); return renderDraw(); }
+  if (a === "next") { g.step = g.step === "chyby" ? "techniky" : "hotovo"; return renderDraw(); }
+  if (a === "nextgroup") { c.current = Math.min(c.groups.length - 1, gi + 1); return renderDraw(); }
+  if (a === "back") { stepBack(gi); return renderDraw(); }
+  if (a === "reset") { confirmReset = true; return renderDraw(); }
+  if (a === "reset-no") { confirmReset = false; return renderDraw(); }
+  if (a === "reset-yes") { const keep = { n: c.n, each: c.each, pick2: c.pick2 }; S.classes[S.cls] = { ...blankClass(), ...keep }; confirmReset = false; return renderDraw(); }
+  if (a === "copy") {
+    const txt = overviewText(), out = $("#copied");
+    const done = () => { if (out) out.textContent = "Zkopírováno."; };
+    try { navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); } catch (err) { fallbackCopy(txt, done); }
+  }
+});
+app.addEventListener("change", e => { if (e.target.id === "pick2") { C().pick2 = e.target.checked; renderDraw(); } });
+function fallbackCopy(txt, done) {
+  const ta = document.createElement("textarea"); ta.value = txt; document.body.append(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) {} ta.remove();
+}
+
+/* ───────────── Pohled: všechny karty ───────────── */
+let filter = "all";
+function renderCards() {
+  const list = (arr, deck) => `<div class="${DECKS[deck].cls}"><h3 style="color:var(--deck)">${DECKS[deck].label} (${arr.length})</h3><ol>${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`;
+  const match = c => filter === "all" || c.tags.includes(filter);
+  const areaBlock = a => {
+    const ch = CHYBY.filter(c => c.area === a.key && match(c)), te = TECHNIKY.filter(c => c.area === a.key && match(c));
+    if (!ch.length && !te.length) return "";
+    return `<h3 class="cat">${a.title}</h3>
+      ${ch.length ? `<p class="sub c">✕ Chyby, pasti</p><div class="scards">${ch.map(c => skillCard(c.id)).join("")}</div>` : ""}
+      ${te.length ? `<p class="sub t">✓ Techniky „zdravé“ komunikace</p><div class="scards">${te.map(c => skillCard(c.id)).join("")}</div>` : ""}`;
+  };
+  app.innerHTML = `<div class="wrap">
+    <section class="section"><h2>Situace: kdo – kde – co</h2>
+      <p>Karty jsou podnět, ne přesné zadání. Konkrétní situaci, postavy a jejich jména si skupina vymyslí sama.</p>
+      <div class="decklists">${list(KDO, "kdo")}${list(KDE, "kde")}${list(CO, "co")}</div>
+    </section>
+    <section class="section"><h2>Chyby a techniky</h2>
+      <p>Štítek ukazuje, ke kterému tématu karta patří. Některé karty patří k více tématům najednou.</p>
+      <div class="filters">${[["all", "Vše"], ...Object.entries(TAGS)].map(([k, v]) => `<button data-filter="${k}" aria-pressed="${filter === k}">${v}</button>`).join("")}</div>
+      ${AREAS.map(areaBlock).join("")}
+    </section></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-filter]"); if (b) { filter = b.dataset.filter; renderCards(); } });
+
+/* ───────────── Pohled: stránka skupiny ───────────── */
+function renderGroup(p) {
+  const n = k => { const v = Number(p.get(k)) - 1; return Number.isInteger(v) && v >= 0 ? v : null; };
+  const kdo = n("kdo"), kde = n("kde"), co = n("co");
+  const ch = (p.get("ch") || "").split(",").filter(id => BY_ID[id]);
+  const te = (p.get("te") || "").split(",").filter(id => BY_ID[id]);
+  const cls = esc(p.get("t") || ""), gnum = esc(p.get("g") || "");
+  $("#title").textContent = `Skupina ${gnum}${cls ? " · " + cls : ""}`;
+  $("#lead").textContent = "Vaše karty pro divadelní scénu. U chyb a technik najdete vysvětlení, příklad a odkaz do Atlasu komunikace.";
+  $("#tabs").innerHTML = `<a class="tab" href="#karty" data-view="cards">Všechny karty</a><a class="tab" href="${ATLAS}komunikace.html">Atlas komunikace ↗</a>`;
+  app.innerHTML = `<div class="wrap">
+    <section class="section"><h2>Situace</h2><p>Z těchto tří karet si vymyslete vlastní situaci, postavy a jejich svět.</p>
+      <div class="sitch">${kdo !== null && KDO[kdo] ? deckCard("kdo", kdo) : ""}${kde !== null && KDE[kde] ? deckCard("kde", kde) : ""}${co !== null && CO[co] ? deckCard("co", co) : ""}</div>
+    </section>
+    <section class="section"><h2>Chyby</h2><p>Tyhle chyby nebo pasti se musí ve scéně zřetelně objevit.</p>
+      <div class="scards">${ch.map(id => skillCard(id)).join("")}</div></section>
+    <section class="section"><h2>Techniky</h2><p>A tyhle techniky „zdravé“ komunikace.</p>
+      <div class="scards">${te.map(id => skillCard(id)).join("")}</div></section>
+    <section class="rules">
+      <details open><summary>Podoba scény: vyberte si</summary>
+        <p><b>Varianta A – jedna scéna.</b> Chyby i správné techniky se objeví v jedné scéně. Mohou se rozdělit mezi postavy (jedna komunikuje spíš chybně, druhá spíš dobře), nebo to může být méně černobílé: postava začne chybou a pak se opraví, nebo dobrá dovednost narazí na manipulaci.</p>
+        <p><b>Varianta B – jedna situace dvakrát.</b> Kratší scéna se zahraje dvakrát: poprvé s vylosovanými chybami (slepá ulička), podruhé ukázkově s vylosovanými technikami.</p>
+        <p>V obou variantách platí:</p>
+        <ul><li><b>délka scény 2–5 min,</b></li><li>každý vylosovaný prvek se ve scéně objeví <b>zřetelně alespoň jednou,</b></li><li>komunikace musí být <b>realistická</b>, reakce postav mají být <b>uvěřitelné</b>: manipulace nebo agrese má na druhého nějaký účinek a dobrá dovednost nemusí zabrat hned.</li></ul>
+      </details>
+      <details><summary>Situace kdo – kde – co</summary>
+        <ul><li>Karty jsou <b>podnět, ne přesné zadání.</b> Pokoj na výletě může být na vesmírné lodi, herní tým může být středověká družina… Konkrétní situaci, postavy a jejich jména si vymyslíte sami.</li>
+        <li><b>Svět může být fantastický, komunikace má být uvěřitelná:</b> postavy reagují tak, jak by reagovali skuteční lidé.</li>
+        <li>Kartu <b>kdo</b> můžete zúžit i rozšířit podle počtu členů skupiny. Kdo nehraje postavu, může být vypravěč.</li>
+        <li>Postavy nesmí napodobovat skutečné spolužáky, učitele ani jiné skutečné osoby.</li></ul>
+      </details>
+      <details><summary>Vypravěč a scénář</summary>
+        <p><b>Vypravěč (volitelná role).</b> Může scénu uvést, posunout čas („o týden později…“) a komentovat, co se v postavách děje nebo co právě použily. Hodí se pro ty, kdo nechtějí hrát postavu.</p>
+        <p><b>Scénář.</b> Podrobnost je na vás: celé repliky, osnova s klíčovými větami, nebo kostra pro improvizaci. Musí ale stačit k tomu, aby se scéna dala nacvičit a vešla se do limitu.</p>
+      </details>
+      <details><summary>Klíč</summary>
+        <p>Před předvedením odevzdáte klíč: u každé vylosované chyby a techniky napíšete, která postava ji použije, kdy (moment nebo replika) a co to dělá s rozhovorem a vztahem.</p>
+        <table class="ktable"><thead><tr><th>Prvek</th><th>Chyba / technika</th><th>Kdo (postava)</th><th>Kdy (moment, replika)</th><th>Co to dělá s rozhovorem a vztahem</th></tr></thead>
+        <tbody>${[...ch, ...te].map(id => `<tr><td>${esc(BY_ID[id].title)}</td><td>${BY_ID[id].kind}</td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>
+      </details>
+    </section>
+  </div>`;
+}
+
+/* ───────────── Směrování ───────────── */
+const HEAD = { title: $("#title").textContent, lead: $("#lead").textContent, tabs: $("#tabs").innerHTML };
+function route() {
+  const h = location.hash.slice(1);
+  $("#title").textContent = HEAD.title; $("#lead").textContent = HEAD.lead; $("#tabs").innerHTML = HEAD.tabs;
+  const p = new URLSearchParams(h);
+  const tabs = document.querySelectorAll("#tabs .tab[data-view]");
+  if (p.get("kdo") || p.get("ch")) { renderGroup(p); window.scrollTo(0, 0); return; }
+  const view = h === "karty" ? "cards" : "draw";
+  tabs.forEach(t => t.setAttribute("aria-current", t.dataset.view === view ? "page" : "false"));
+  if (view === "cards") renderCards(); else renderDraw();
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
