@@ -483,8 +483,8 @@ function deckCard(deck, idx, opts = {}) {
 let S = load() || { cls: "L1A", classes: {} };
 function load() { try { const s = localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
-function blankClass() { return { n: 6, each: 2, pick2: true, current: 0, groups: [] }; }
-function C() { if (!S.classes[S.cls]) S.classes[S.cls] = blankClass(); return S.classes[S.cls]; }
+function blankClass() { return { n: 6, each: 2, pick2: true, mix: true, current: 0, groups: [] }; }
+function C() { if (!S.classes[S.cls]) S.classes[S.cls] = blankClass(); const c = S.classes[S.cls]; if (c.mix === undefined) c.mix = true; return c; }
 function ensureGroups() {
   const c = C();
   while (c.groups.length < c.n) c.groups.push({ step: "kdo", kdo: null, kde: null, co: null, offer: null, chyby: [], techniky: [], zolik: false });
@@ -518,16 +518,20 @@ function pick(gi, idx) {
 const key = arr => arr.slice().sort().join("|");
 function drawSet(gi, kind) {
   const c = C(), g = c.groups[gi];
-  const pool = (kind === "chyby" ? CHYBY : TECHNIKY).map(x => x.id);
+  const all = kind === "chyby" ? CHYBY : TECHNIKY;
   const taken = new Set(c.groups.filter((_, i) => i !== gi).map(o => key(o[kind])).filter(Boolean));
+  const one = () => c.mix
+    // každá karta z jiné oblasti (podle oddílu: naslouchání, zpětná vazba, asertivita)
+    ? shuffle(AREAS.map(a => a.key)).slice(0, c.each).map(a => shuffle(all.filter(x => x.area === a))[0].id)
+    : shuffle(all.map(x => x.id)).slice(0, c.each);
   let set;
-  for (let t = 0; t < 300; t++) { set = shuffle(pool).slice(0, c.each); if (!taken.has(key(set))) break; }
+  for (let t = 0; t < 300; t++) { set = one(); if (!taken.has(key(set))) break; }
   g[kind] = set; g.fresh = true;
 }
 function swapCard(gi, id) {
   const c = C(), g = c.groups[gi];
   const kind = BY_ID[id].kind === "chyba" ? "chyby" : "techniky";
-  const pool = (kind === "chyby" ? CHYBY : TECHNIKY).map(x => x.id).filter(x => !g[kind].includes(x));
+  const pool = (kind === "chyby" ? CHYBY : TECHNIKY).filter(x => !c.mix || x.area === BY_ID[id].area).map(x => x.id).filter(x => !g[kind].includes(x));
   const taken = new Set(c.groups.filter((_, i) => i !== gi).map(o => key(o[kind])));
   let next = g[kind];
   for (const cand of shuffle(pool)) { const s = g[kind].map(x => x === id ? cand : x); if (!taken.has(key(s))) { next = s; break; } }
@@ -582,10 +586,10 @@ function renderDraw() {
   } else if (g.step === "chyby" || g.step === "techniky") {
     const kind = g.step, word = kind === "chyby" ? "chyby" : "techniky";
     if (!g[kind].length) {
-      body = `<p class="prompt">${kind === "chyby" ? "Komunikační chyby a pasti" : "Techniky „zdravé“ komunikace"}<small>Táhnete ${c.each} karty.${!g.zolik ? " Jednu kartu z chyb nebo technik můžete jednou vyměnit (žolík)." : ""}</small></p>
+      body = `<p class="prompt">${kind === "chyby" ? "Komunikační chyby a pasti" : "Techniky „zdravé“ komunikace"}<small>Táhnete ${c.each} karty${c.mix ? ", každou z jiné oblasti" : ""}.${!g.zolik ? " Jednu kartu z chyb nebo technik můžete jednou vyměnit (žolík)." : ""}</small></p>
       <div class="center"><button class="btn big" data-act="set">Táhnout ${word}</button></div>`;
     } else {
-      body = `<p class="prompt">${kind === "chyby" ? "Vaše chyby" : "Vaše techniky"}<small>${g.zolik ? "Žolík už je použitý." : "Kartu můžete jednou vyměnit tlačítkem ↻ žolík."}</small></p>
+      body = `<p class="prompt">${kind === "chyby" ? "Vaše chyby" : "Vaše techniky"}<small>${g.zolik ? "Žolík už je použitý." : `Kartu můžete jednou vyměnit tlačítkem ↻ žolík${c.mix ? " (nová bude ze stejné oblasti)" : ""}.`}</small></p>
       <div class="scards">${g[kind].map((id, k) => skillCard(id, { reveal: fresh || id === g.swapped, delay: fresh ? k * 160 : 0, swap: !g.zolik })).join("")}</div>
       <div class="undo"><button class="btn" data-act="next">${kind === "chyby" ? "Dál: techniky →" : "Hotovo →"}</button></div>`;
     }
@@ -616,6 +620,7 @@ function renderDraw() {
       <div class="tgroup"><span class="tlabel">Skupin</span><div class="stepper"><button data-n="-1" aria-label="Méně skupin">−</button><output>${c.n}</output><button data-n="1" aria-label="Více skupin">+</button></div></div>
       <div class="tgroup"><span class="tlabel">Chyby + techniky</span><div class="seg"><button data-each="2" aria-pressed="${c.each === 2}">2 + 2</button><button data-each="3" aria-pressed="${c.each === 3}">3 + 3</button></div></div>
       <label class="switch"><input type="checkbox" id="pick2" ${c.pick2 ? "checked" : ""}> Kdo/kde/co: vybrat 1 ze 2</label>
+      <label class="switch"><input type="checkbox" id="mix" ${c.mix ? "checked" : ""}> Chyby i techniky každá z jiné oblasti</label>
       <span class="spacer"></span>
       ${confirmReset ? `<span class="confirm"><span class="tlabel">Smazat losování ${S.cls}?</span><button class="btn danger" data-act="reset-yes">Smazat</button><button class="btn quiet" data-act="reset-no">Ne</button></span>` : `<button class="btn quiet" data-act="reset" ${started ? "" : "disabled"}>Nové losování</button>`}
     </div>
@@ -690,7 +695,10 @@ app.addEventListener("click", e => {
     try { navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); } catch (err) { fallbackCopy(txt, done); }
   }
 });
-app.addEventListener("change", e => { if (e.target.id === "pick2") { C().pick2 = e.target.checked; renderDraw(); } });
+app.addEventListener("change", e => {
+  if (e.target.id === "pick2") { C().pick2 = e.target.checked; renderDraw(); }
+  if (e.target.id === "mix") { C().mix = e.target.checked; renderDraw(); }
+});
 function fallbackCopy(txt, done) {
   const ta = document.createElement("textarea"); ta.value = txt; document.body.append(ta); ta.select();
   try { document.execCommand("copy"); done(); } catch (e) {} ta.remove();
