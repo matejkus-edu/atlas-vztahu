@@ -1,6 +1,6 @@
-import { CLASSES, AXES } from "./config.js?v=20261118a";
-import { DEMO, admin } from "./api.js?v=20261118a";
-import { h, toast } from "./ui.js?v=20261118a";
+import { CLASSES, AXES } from "./config.js?v=20261224";
+import { DEMO, admin } from "./api.js?v=20261224";
+import { h, toast } from "./ui.js?v=20261224";
 
 const $ = (id) => document.getElementById(id);
 let KEY = "";

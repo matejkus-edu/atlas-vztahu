@@ -1,7 +1,7 @@
 // Osobní část: ukládá se jen do localStorage tohoto prohlížeče.
-import { CLASSES, VALUES, SYMBOLS, RINGS, SITE } from "./config.js?v=20261118a";
-import { ls, submitItem } from "./api.js?v=20261118a";
-import { h, s, toast } from "./ui.js?v=20261118a";
+import { CLASSES, VALUES, SYMBOLS, RINGS, SITE } from "./config.js?v=20261224";
+import { ls, submitItem } from "./api.js?v=20261224";
+import { h, s, toast } from "./ui.js?v=20261224";
 
 const KEY = "atlas-me-v1";
 const $ = (id) => document.getElementById(id);

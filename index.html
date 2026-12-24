@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261118a">
+  <link rel="stylesheet" href="css/style.css?v=20261224">
 </head>
 <body>
   <a class="skip" href="#content">Přeskočit na obsah</a>
@@ -60,6 +60,47 @@
       </section>
 
       <div id="sections"></div>
+
+      <!-- Výklad k ambivalenci: pevný text, nezávislý na oddílu „ambivalence“ v tabulce (ten je skrytý). -->
+      <section class="block wrap" id="rub-a-lic" aria-labelledby="rub-title" hidden>
+        <header class="block-head">
+          <h2 id="rub-title">Rub a líc <span class="en">(ambivalence)</span></h2>
+          <p class="block-sub">Vztahy, hlavně ty blízké, jsou ambivalentní: s tím dobrým, co nám dávají, se pojí i něco těžkého.</p>
+        </header>
+        <div class="theory">
+          <h3>Dvě strany jedné mince</h3>
+          <p>Vztah nás může stát spoustu energie, může nás zranit nebo zklamat a ne vždy se nám chce dělat to, co je pro něj potřeba. Často to ale není chyba vztahu. Je to druhá strana toho, co nám dává, a bez ní by nebylo ani to dobré.</p>
+        </div>
+        <div class="coins theory-coins">
+          <div class="coin-heads" aria-hidden="true"><span>Vztah mi dává…</span><span>…a proto se pojí také s tím, že…</span></div>
+          <div class="coin" style="--c:#FF48B0">
+            <div class="side gift">Blízkost: můžu ukázat i to, co před ostatními skrývám</div>
+            <div class="hinge" role="img" aria-label="dvě strany jedné mince"><span>⟷</span></div>
+            <div class="side cost">druhý ví, čím mě může nejvíc zranit</div>
+          </div>
+          <div class="coin" style="--c:#0078BF">
+            <div class="side gift">Důvěra: spoléhám se, že druhý dodrží, co slíbil</div>
+            <div class="hinge" role="img" aria-label="dvě strany jedné mince"><span>⟷</span></div>
+            <div class="side cost">když mě zklame, bolí to mnohem víc než od cizího člověka</div>
+          </div>
+          <div class="coin" style="--c:#00A95C">
+            <div class="side gift">Závazek: vím, že druhý se mnou bude i zítra</div>
+            <div class="hinge" role="img" aria-label="dvě strany jedné mince"><span>⟷</span></div>
+            <div class="side cost">i já jsem vázaný/á a musím na něj brát ohled</div>
+          </div>
+        </div>
+        <div class="theory theory-cols">
+          <div>
+            <h3>Proč právě blízké vztahy?</h3>
+            <p>Nejvíc energie a starostí nás často stojí právě ti, kdo jsou nám nejblíž. Záleží nám na nich, víc jim ze sebe ukazujeme a víc na ně spoléháme. Když je ve vztahu občas něco těžké, neznamená to ještě, že je špatný.</p>
+          </div>
+          <div>
+            <h3>Patří všechno těžké ke vztahu?</h3>
+            <p>Ne. Pomůže otázka: <strong>Kdyby tohle zmizelo, přišel by vztah i o něco dobrého?</strong> Když mě kamarádka shazuje před ostatními a přestane s tím, naše přátelství o nic nepřijde. Není to tedy rub něčeho dobrého a dá se to změnit.</p>
+            <p>Když někdo druhému soustavně ubližuje, ponižuje ho nebo ho kontroluje, není to rub blízkosti, ale nezdravý vztah.</p>
+          </div>
+        </div>
+      </section>
     </main>
 
     <main id="personal" role="tabpanel" aria-labelledby="tab-personal" hidden>
@@ -184,6 +225,6 @@
   <div id="print-root" aria-hidden="true"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
-  <script type="module" src="js/app.js?v=20261118a"></script>
+  <script type="module" src="js/app.js?v=20261224"></script>
 </body>
 </html>

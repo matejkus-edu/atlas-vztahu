@@ -1,7 +1,7 @@
-import { SITE, CLASSES, AXES } from "./config.js?v=20261118a";
-import { DEMO, loadData, submitItem, ls } from "./api.js?v=20261118a";
-import { h, s, toast, plural, reducedMotion, collapsible, setAllFolded } from "./ui.js?v=20261118a";
-import { initPersonal } from "./personal.js?v=20261118a";
+import { SITE, CLASSES, AXES } from "./config.js?v=20261224";
+import { DEMO, loadData, submitItem, ls } from "./api.js?v=20261224";
+import { h, s, toast, plural, reducedMotion, collapsible, setAllFolded } from "./ui.js?v=20261224";
+import { initPersonal } from "./personal.js?v=20261224";
 
 const state = {
   types: [],
@@ -41,6 +41,9 @@ async function init() {
   renderAtlas();
   collapsible($("atlas"), "atlas");
   renderSections();
+  // pevný výklad v index.html; ukáže se až po datech, aby při načítání neposkakoval
+  $("rub-a-lic").hidden = false;
+  collapsible($("rub-a-lic"), "rub-a-lic");
   initFoldAll();
   document.querySelectorAll("#personal section.block").forEach((el) => collapsible(el, "me-" + el.getAttribute("aria-labelledby")));
   initSubmitDialog();
@@ -55,7 +58,7 @@ async function init() {
 function initFoldAll() {
   const btn = $("fold-all");
   if (!btn) return;
-  const keys = () => ["atlas", ...state.sections.map((x) => "sec-" + x.id)];
+  const keys = () => ["atlas", ...state.sections.map((x) => "sec-" + x.id), "rub-a-lic"];
   const update = () => {
     const anyOpen = [...document.querySelectorAll("#overview section.block")].some((el) => !el.classList.contains("folded"));
     btn.textContent = anyOpen ? "Sbalit vše" : "Rozbalit vše";
